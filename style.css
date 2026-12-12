@@ -27,217 +27,94 @@ html {
   scroll-behavior: smooth;
 }
 
-/* Emarat Crystal - Gold & White + Mobile Navigation Fix */
+
+/* ===== EMARAT CRYSTAL NEW THEME ===== */
 
 :root {
-  --dark: #80601e;
-  --mint: #fff5dc;
-  --line: #eee2c6;
-  --muted: #827d70;
-  --bg: #fffdf8;
+  --green: #493021;
+  --dark: #211711;
+  --mint: #f4ebdd;
+  --line: #dfc7a8;
+  --muted: #88796b;
+  --bg: #f8f4ef;
+
+  --brown: #493021;
+  --brown-dark: #211711;
+  --gold: #bd965f;
+  --cream: #f4ebdd;
 }
 
-/* Gold and white theme */
+/* Main */
 body {
-  background: #fffdf8;
-  color: #514326;
-}
-
-.primary,
-.add-btn,
-.store-product button,
-.checkout-form button {
-  background: #bd963f !important;
-  color: #fff !important;
-}
-
-.brand-mark,
-.quick i,
-.tile i,
-.admin-pill,
-.category-pill:hover,
-.bottom-nav button.active {
-  background: #fff4d7 !important;
-  color: #a77b24 !important;
-}
-
-.welcome {
-  background: linear-gradient(110deg, #fff4d7, #ffffff);
-  border-color: #ead9ad;
-}
-
-.bottom-nav {
-  position: fixed !important;
-  z-index: 9999 !important;
-  left: 0 !important;
-  right: 0 !important;
-  bottom: 0 !important;
-  width: 100% !important;
-  max-width: 100% !important;
-  transform: none !important;
-
-  display: flex !important;
-  justify-content: space-around !important;
-  align-items: center !important;
-
-  box-sizing: border-box !important;
-  padding: 7px 5px calc(7px + env(safe-area-inset-bottom)) !important;
-
-  background: rgba(255,255,255,.98) !important;
-  border: 0 !important;
-  border-top: 1px solid #ead9ad !important;
-  border-radius: 15px 15px 0 0 !important;
-
-  box-shadow: 0 -4px 18px rgba(120,90,30,.10) !important;
-}
-
-.bottom-nav button {
-  flex: 1 1 20% !important;
-  min-width: 0 !important;
-  max-width: 20% !important;
-  padding: 6px 1px !important;
-  margin: 0 !important;
-  gap: 3px !important;
-  font-size: 10px !important;
-  white-space: nowrap !important;
-  color: #81765e !important;
-}
-
-.bottom-nav button span {
-  font-size: 21px !important;
-  line-height: 1.3 !important;
-}
-
-.bottom-nav button.active {
-  color: #a77b24 !important;
-  font-weight: 800 !important;
-}
-
-#app {
-  padding-bottom: calc(90px + env(safe-area-inset-bottom)) !important;
-}
-
-@media (max-width: 380px) {
-  .bottom-nav button {
-    font-size: 9px !important;
-    padding-left: 0 !important;
-    padding-right: 0 !important;
-  }
-
-  .bottom-nav button span {
-    font-size: 19px !important;
-  }
-}
-
-/* EMARAT CRYSTAL - COMPLETE GOLD BLACK WHITE THEME */
-
-:root {
-  --green: #c49a3a !important;
-  --dark: #171717 !important;
-  --mint: #fff4d8 !important;
-  --line: #e8d5a5 !important;
-  --muted: #777064 !important;
-  --bg: #ffffff !important;
-}
-
-/* Main colors */
-body {
-  background: #ffffff !important;
-  color: #242424 !important;
-}
-
-/* Remove green backgrounds */
-[style*="green"],
-[style*="#16a34a"],
-[style*="#22c55e"],
-[style*="#10b981"],
-[style*="rgb(34, 197, 94)"] {
-  background-color: #c49a3a !important;
-  color: #ffffff !important;
-}
-
-/* Buttons */
-button,
-.primary,
-.add-btn {
-  border-color: #c49a3a !important;
-}
-
-.primary,
-.add-btn,
-button.primary {
-  background: #c49a3a !important;
-  color: #171717 !important;
+  background: #f8f4ef !important;
+  color: #211711 !important;
 }
 
 /* Header */
 header,
 .topbar {
-  background: #171717 !important;
-  color: #e6c36b !important;
+  background: #211711 !important;
+  color: #f4ebdd !important;
+}
+
+/* Buttons */
+.primary,
+.add-btn,
+button.primary {
+  background: #493021 !important;
+  color: #fff !important;
+  border-color: #bd965f !important;
 }
 
 /* Cards */
 .card,
 .product-card,
-.panel,
-.modal {
-  border-color: #e8d5a5 !important;
-}
-
-/* Icons and active elements */
-.active,
-.active-item,
-.selected {
-  color: #b58a32 !important;
+.panel {
+  background: #ffffff !important;
+  border-color: #dfc7a8 !important;
 }
 
 /* Navigation */
 .bottom-nav {
-  background: #171717 !important;
-  border-top: 1px solid #c49a3a !important;
+  background: #211711 !important;
+  border-top: 2px solid #bd965f !important;
 }
 
 .bottom-nav button {
-  color: #ffffff !important;
+  color: #f4ebdd !important;
 }
 
 .bottom-nav button.active {
-  background: #3a3020 !important;
-  color: #f0c75e !important;
+  color: #e0b879 !important;
 }
 
 /* Links */
 a {
-  color: #a77b24;
-}
-
-a:hover {
-  color: #d0a947;
+  color: #80552f;
 }
 
 /* Inputs */
 input,
 select,
 textarea {
-  border-color: #d8c18a !important;
+  border-color: #dfc7a8 !important;
 }
 
+/* Focus */
 input:focus,
 select:focus,
 textarea:focus {
-  border-color: #c49a3a !important;
-  outline-color: #c49a3a !important;
-}
-
-/* Status badges */
-.badge,
-.status {
-  border-color: #c49a3a !important;
+  border-color: #bd965f !important;
 }
 
 /* Footer */
 footer {
-  background: #171717 !important;
-  color: #f0d58f !important;
+  background: #211711 !important;
+  color: #f4ebdd !important;
+}
+
+/* Active elements */
+.active,
+.selected {
+  color: #bd965f !important;
 }
