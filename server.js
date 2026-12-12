@@ -5,6 +5,7 @@ const path = require("path");
 
 const app = express();
 app.set("trust proxy", 1);
+app.set("trust proxy", 1);
 const PORT = process.env.PORT || 3200;
 const ADMIN_PHONES = ["09131579970", "09135378198"];
 const ADMIN_CREDENTIALS = {
