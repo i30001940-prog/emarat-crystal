@@ -129,3 +129,116 @@ body {
     font-size: 19px !important;
   }
 }
+
+/* EMARAT CRYSTAL - COMPLETE GOLD BLACK WHITE THEME */
+
+:root {
+  --green: #c49a3a !important;
+  --dark: #171717 !important;
+  --mint: #fff4d8 !important;
+  --line: #e8d5a5 !important;
+  --muted: #777064 !important;
+  --bg: #ffffff !important;
+}
+
+/* Main colors */
+body {
+  background: #ffffff !important;
+  color: #242424 !important;
+}
+
+/* Remove green backgrounds */
+[style*="green"],
+[style*="#16a34a"],
+[style*="#22c55e"],
+[style*="#10b981"],
+[style*="rgb(34, 197, 94)"] {
+  background-color: #c49a3a !important;
+  color: #ffffff !important;
+}
+
+/* Buttons */
+button,
+.primary,
+.add-btn {
+  border-color: #c49a3a !important;
+}
+
+.primary,
+.add-btn,
+button.primary {
+  background: #c49a3a !important;
+  color: #171717 !important;
+}
+
+/* Header */
+header,
+.topbar {
+  background: #171717 !important;
+  color: #e6c36b !important;
+}
+
+/* Cards */
+.card,
+.product-card,
+.panel,
+.modal {
+  border-color: #e8d5a5 !important;
+}
+
+/* Icons and active elements */
+.active,
+.active-item,
+.selected {
+  color: #b58a32 !important;
+}
+
+/* Navigation */
+.bottom-nav {
+  background: #171717 !important;
+  border-top: 1px solid #c49a3a !important;
+}
+
+.bottom-nav button {
+  color: #ffffff !important;
+}
+
+.bottom-nav button.active {
+  background: #3a3020 !important;
+  color: #f0c75e !important;
+}
+
+/* Links */
+a {
+  color: #a77b24;
+}
+
+a:hover {
+  color: #d0a947;
+}
+
+/* Inputs */
+input,
+select,
+textarea {
+  border-color: #d8c18a !important;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: #c49a3a !important;
+  outline-color: #c49a3a !important;
+}
+
+/* Status badges */
+.badge,
+.status {
+  border-color: #c49a3a !important;
+}
+
+/* Footer */
+footer {
+  background: #171717 !important;
+  color: #f0d58f !important;
+}
