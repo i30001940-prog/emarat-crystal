@@ -163,4 +163,10 @@ app.post('/api/identity/verify',signed,(req,res)=>{
  res.json({ok:true,status:'code_submitted',message:'کد ملی ثبت شد و ساختار آن بررسی شد. این مرحله تأیید رسمی هویت نیست.'});
 });
 
-app.listen(PORT,()=>console.log(`Emarat Crystal is running: http://localhost:${PORT}`));
+app.get("/", (req, res) => {
+  res.sendFile(path.join(__dirname, "public", "index.html"));
+});
+
+app.listen(PORT, "0.0.0.0", () => {
+  console.log(`Emarat Crystal is running on port ${PORT}`);
+});
