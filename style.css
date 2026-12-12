@@ -28,7 +28,8 @@ html {
 }
 
 
-/* ===== EMARAT CRYSTAL NEW THEME ===== */
+
+/* ===== EMARAT CRYSTAL - BROWN & GOLD THEME ===== */
 
 :root {
   --green: #493021;
@@ -44,7 +45,7 @@ html {
   --cream: #f4ebdd;
 }
 
-/* Main */
+/* General */
 body {
   background: #f8f4ef !important;
   color: #211711 !important;
@@ -57,27 +58,82 @@ header,
   color: #f4ebdd !important;
 }
 
-/* Buttons */
+/* Main buttons */
 .primary,
 .add-btn,
 button.primary {
   background: #493021 !important;
   color: #fff !important;
-  border-color: #bd965f !important;
+  border: 1px solid #bd965f !important;
 }
 
-/* Cards */
+button,
+.primary,
+.add-btn {
+  transition: .2s ease;
+}
+
+/* Cards and panels */
 .card,
 .product-card,
 .panel {
-  background: #ffffff !important;
+  background: #fff !important;
+  border-color: #dfc7a8 !important;
+  color: #211711;
+}
+
+/* Login */
+.login,
+.login-page {
+  background: linear-gradient(135deg, #f8f4ef, #f4ebdd) !important;
+}
+
+.login-card {
+  background: #fff !important;
   border-color: #dfc7a8 !important;
 }
 
-/* Navigation */
+/* Inputs */
+input,
+select,
+textarea {
+  border-color: #dfc7a8 !important;
+  color: #211711 !important;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: #bd965f !important;
+  outline-color: #bd965f !important;
+}
+
+/* Welcome section */
+.welcome,
+.welcome-banner {
+  background: linear-gradient(135deg, #f4ebdd, #fff) !important;
+  border-color: #dfc7a8 !important;
+}
+
+/* Icons and labels */
+.eyebrow,
+.identity-status,
+.active,
+.selected {
+  color: #bd965f !important;
+}
+
+/* Product art */
+.product-art {
+  background: linear-gradient(135deg, #f4ebdd, #f8f4ef) !important;
+  color: #493021 !important;
+}
+
+/* Bottom navigation */
 .bottom-nav {
   background: #211711 !important;
   border-top: 2px solid #bd965f !important;
+  box-shadow: 0 -4px 18px rgba(33, 23, 17, .15) !important;
 }
 
 .bottom-nav button {
@@ -93,28 +149,68 @@ a {
   color: #80552f;
 }
 
-/* Inputs */
-input,
-select,
-textarea {
-  border-color: #dfc7a8 !important;
-}
-
-/* Focus */
-input:focus,
-select:focus,
-textarea:focus {
-  border-color: #bd965f !important;
-}
-
 /* Footer */
 footer {
   background: #211711 !important;
   color: #f4ebdd !important;
 }
 
-/* Active elements */
-.active,
-.selected {
-  color: #bd965f !important;
+/* Hover */
+button:hover,
+.card:hover,
+.product-card:hover {
+  border-color: #bd965f !important;
+}
+
+/* Demo code */
+.demo-code {
+  background: #f4ebdd !important;
+  color: #493021 !important;
+  border-color: #bd965f !important;
+}
+
+/* Identity card */
+.identity-card {
+  background: #f8f4ef !important;
+  border-color: #dfc7a8 !important;
+}
+
+/* Purple and pink tiles: match the main theme */
+.tile.purple,
+.tile.pink {
+  background: #f4ebdd !important;
+  color: #493021 !important;
+  border-color: #dfc7a8 !important;
+}
+
+/* Invoice */
+.invoice,
+.invoice-card {
+  border-color: #dfc7a8 !important;
+}
+
+.invoice-total {
+  color: #493021 !important;
+}
+
+/* Status colors */
+.status,
+.badge {
+  border-color: #dfc7a8 !important;
+}
+
+/* Mobile spacing */
+@media (max-width: 768px) {
+  .bottom-nav {
+    position: fixed !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    z-index: 9999 !important;
+    padding-bottom: env(safe-area-inset-bottom) !important;
+  }
+
+  body {
+    padding-bottom: 85px !important;
+  }
 }
