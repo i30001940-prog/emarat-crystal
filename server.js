@@ -175,7 +175,10 @@ app.get("/style.css", (req, res) => {
 app.get("/app.js", (req, res) => {
   res.sendFile(path.join(__dirname, "app.js"));
 });
-
+app.get("/sitemap.xml", (req, res) => {
+  res.type("application/xml");
+  res.sendFile(path.join(__dirname, "sitemap.xml"));
+});
 app.listen(PORT, "0.0.0.0", () => {
   console.log(`Emarat Crystal is running on port ${PORT}`);
 });
