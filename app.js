@@ -13,7 +13,28 @@ $("#backBtn").onclick=()=>{$("#phoneStep").classList.remove("hidden");$("#codeSt
 $("#logout").onclick=async()=>{await api("/api/logout",{method:"POST"});location.reload()};
 async function loadDashboard(){try{dashboard=await api("/api/dashboard");}catch(e){toast(e.message)}}
 function money(n){return Number(n||0).toLocaleString("fa-IR")+" تومان"}
-function section(title,body){const w=$("#workspace");w.classList.remove("hidden");w.innerHTML=`<div class="workspace-head"><h3>${title}</h3><button class="secondary" id="closeWorkspace">بستن</button></div>${body}`;$("#closeWorkspace").onclick=()=>w.classList.add("hidden");}
+function section(title,body){
+ const w=$("#workspace");
+ w.classList.remove("hidden");
+ w.innerHTML=`
+ <div class="workspace-head">
+   <h3>${title}</h3>
+   <button class="secondary" id="closeWorkspace">بستن</button>
+ </div>
+ ${body}`;
+
+ $("#closeWorkspace").onclick=()=>{
+   w.classList.add("hidden");
+   window.scrollTo({top:0,behavior:"smooth"});
+ };
+
+ requestAnimationFrame(()=>{
+   w.scrollIntoView({
+     behavior:"smooth",
+     block:"start"
+   });
+ });
+}
 function openSection(s){
  currentSection=s;
  document.querySelectorAll(".bottom-nav button").forEach(b=>b.classList.toggle("active",b.dataset.section===s));
