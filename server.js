@@ -1,0 +1,166 @@
+const express = require("express");
+const session = require("express-session");
+const fs = require("fs");
+const path = require("path");
+
+const app = express();
+const PORT = process.env.PORT || 3200;
+const ADMIN_PHONES = ["09131579970", "09135378198"];
+const ADMIN_CREDENTIALS = {
+  "09131579970": { username: process.env.ADMIN1_USERNAME || "admin1", password: process.env.ADMIN1_PASSWORD || "Crystal#15970" },
+  "09135378198": { username: process.env.ADMIN2_USERNAME || "admin2", password: process.env.ADMIN2_PASSWORD || "Crystal#378198" }
+};
+const DB_FILE = path.join(__dirname, "data.json");
+
+function loadDB() {
+  if (!fs.existsSync(DB_FILE)) {
+    const initial = {
+      products: [
+        {id:1, name:"گلدان کریستالی", category:"گلدان", price:1250000, stock:8, description:"گلدان شفاف و زیبا", image:""},
+        {id:2, name:"ست لیوان کریستال", category:"ظروف پذیرایی", price:890000, stock:12, description:"مناسب پذیرایی", image:""}
+      ],
+      categories:["گلدان","ظروف پذیرایی","لوستر","تزئینات"],
+      brands:["عمارت کریستال"],
+      users:[], orders:[], payments:[], checks:[], wallet:[], gallery:[], purchasePlans:[{id:1,name:"خرید نقدی",description:"پرداخت کامل مبلغ سفارش",kind:"cash",active:true}],
+      settings:{storeName:"عمارت کریستال",shippingFee:50000}
+    };
+    fs.writeFileSync(DB_FILE, JSON.stringify(initial,null,2));
+  }
+  return JSON.parse(fs.readFileSync(DB_FILE,"utf8"));
+}
+let db = loadDB();
+function save(){ fs.writeFileSync(DB_FILE, JSON.stringify(db,null,2)); }
+
+app.use(express.json({limit:"2mb"}));
+app.use(session({
+  secret: process.env.SESSION_SECRET || "change-this-secret-before-deploying",
+  resave:false, saveUninitialized:false,
+  cookie:{httpOnly:true, sameSite:"lax", secure:process.env.NODE_ENV==="production"}
+}));
+app.use(express.static(path.join(__dirname,"public")));
+if (!db.purchasePlans) { db.purchasePlans=[{id:1,name:"خرید نقدی",description:"پرداخت کامل مبلغ سفارش",kind:"cash",active:true}]; save(); }
+
+const codes = new Map();
+app.post("/api/send-code",(req,res)=>{
+  const phone=String(req.body.phone||"").replace(/\s/g,"");
+  if(!/^09\d{9}$/.test(phone)) return res.status(400).json({error:"شماره موبایل معتبر نیست."});
+  if(ADMIN_PHONES.includes(phone)) return res.json({ok:true,adminLogin:true,message:"ورود مدیر؛ نام کاربری و رمز عبور را وارد کنید."});
+  const code=String(Math.floor(100000+Math.random()*900000));
+  codes.set(phone,{code,expires:Date.now()+5*60*1000});
+  res.json({ok:true,demoCode:code,message:"کد ورود شما در همین صفحه نمایش داده شد."});
+});
+app.post("/api/admin-login",(req,res)=>{
+  const phone=String(req.body.phone||"").replace(/\s/g,"");
+  const username=String(req.body.username||""); const password=String(req.body.password||"");
+  const account=ADMIN_CREDENTIALS[phone];
+  if(!account || username!==account.username || password!==account.password) return res.status(401).json({error:"نام کاربری یا رمز عبور اشتباه است."});
+  let user=db.users.find(u=>u.phone===phone);
+  if(!user){user={id:Date.now(),phone,name:"مدیر فروشگاه",role:"admin",createdAt:new Date().toISOString()};db.users.push(user);} else user.role="admin";
+  save(); req.session.user={id:user.id,phone,role:"admin",name:user.name};
+  res.json({ok:true,user:req.session.user});
+});
+app.post("/api/verify-code",(req,res)=>{
+  const phone=String(req.body.phone||"").replace(/\s/g,""); const code=String(req.body.code||"");
+  if(ADMIN_PHONES.includes(phone)) return res.status(403).json({error:"برای این شماره ورود مدیر با نام کاربری و رمز عبور انجام می‌شود."});
+  const saved=codes.get(phone);
+  if(!saved||saved.expires<Date.now()||saved.code!==code) return res.status(400).json({error:"کد ورود نادرست است یا اعتبار آن تمام شده."});
+  codes.delete(phone); let user=db.users.find(u=>u.phone===phone);
+  if(!user){user={id:Date.now(),phone,name:"کاربر جدید",role:"customer",createdAt:new Date().toISOString()};db.users.push(user);save();}
+  req.session.user={id:user.id,phone:user.phone,role:"customer",name:user.name}; res.json({ok:true,user:req.session.user});
+});
+app.get("/api/me",(req,res)=>res.json({user:req.session.user||null}));
+app.post("/api/logout",(req,res)=>req.session.destroy(()=>res.json({ok:true})));
+function admin(req,res,next){
+  if(!req.session.user || req.session.user.role!=="admin") return res.status(403).json({error:"دسترسی مدیر لازم است."});
+  next();
+}
+app.get("/api/dashboard",admin,(req,res)=>res.json(db));
+app.post("/api/products",admin,(req,res)=>{
+  const p=req.body||{};
+  if(!p.name || Number(p.price)<0) return res.status(400).json({error:"نام و قیمت معتبر وارد کنید."});
+  const item={id:Date.now(),name:String(p.name),category:String(p.category||"عمومی"),price:Number(p.price)||0,stock:Number(p.stock)||0,description:String(p.description||""),image:String(p.image||"")};
+  db.products.unshift(item); save(); res.json(item);
+});
+app.put("/api/products/:id",admin,(req,res)=>{
+  const p=db.products.find(x=>x.id===Number(req.params.id));
+  if(!p) return res.status(404).json({error:"کالا پیدا نشد."});
+  Object.assign(p,{name:String(req.body.name||p.name),category:String(req.body.category||p.category),price:Number(req.body.price??p.price),stock:Number(req.body.stock??p.stock),description:String(req.body.description??p.description),image:String(req.body.image??p.image)});
+  save(); res.json(p);
+});
+app.delete("/api/products/:id",admin,(req,res)=>{
+  db.products=db.products.filter(x=>x.id!==Number(req.params.id)); save(); res.json({ok:true});
+});
+app.post("/api/categories",admin,(req,res)=>{
+  const name=String(req.body.name||"").trim();
+  if(!name) return res.status(400).json({error:"نام دسته‌بندی را وارد کنید."});
+  if(!db.categories.includes(name)) db.categories.push(name);
+  save(); res.json({categories:db.categories});
+});
+app.post("/api/section/:section",admin,(req,res)=>{
+  const allowed=["brands","orders","payments","checks","wallet","gallery","users"];
+  if(!allowed.includes(req.params.section)) return res.status(400).json({error:"بخش نامعتبر است."});
+  const arr=db[req.params.section];
+  const entry={id:Date.now(),...req.body,createdAt:new Date().toISOString()};
+  arr.unshift(entry); save(); res.json(entry);
+});
+
+app.get("/api/store",(req,res)=>res.json({products:db.products.filter(p=>p.active!==false),categories:db.categories,settings:db.settings||{shippingFee:50000}}));
+function signed(req,res,next){if(!req.session.user)return res.status(401).json({error:"ابتدا وارد حساب کاربری شوید."});next();}
+app.get("/api/my-orders",signed,(req,res)=>res.json(db.orders.filter(o=>o.userId===req.session.user.id)));
+app.post("/api/checkout",signed,(req,res)=>{
+ const items=Array.isArray(req.body.items)?req.body.items:[];
+ const name=String(req.body.name||"").trim(),phone=String(req.body.phone||req.session.user.phone),address=String(req.body.address||"").trim();
+ if(!items.length||!name||!/^09\d{9}$/.test(phone)||address.length<8)return res.status(400).json({error:"نام، شماره موبایل، آدرس کامل و کالاهای سبد را وارد کنید."});
+ let lines=[],subtotal=0;
+ for(const row of items){const product=db.products.find(x=>x.id===Number(row.id)&&x.active!==false),qty=Math.max(1,Math.min(50,Number(row.qty)||1));
+  if(!product||product.stock<qty)return res.status(400).json({error:`موجودی ${product?product.name:"یکی از کالاها"} کافی نیست.`});
+  lines.push({productId:product.id,name:product.name,price:product.price,qty});subtotal+=product.price*qty;}
+ const planId=Number(req.body.purchasePlanId||0);
+ const selectedPlan=(db.purchasePlans||[]).find(p=>p.id===planId&&p.active!==false);
+ if(!selectedPlan)return res.status(400).json({error:"طرح خرید را انتخاب کنید."});
+ const shipping=Number(db.settings?.shippingFee)||50000;
+ const order={id:Date.now(),code:"EC"+String(Date.now()).slice(-8),userId:req.session.user.id,userPhone:req.session.user.phone,name,phone,address,notes:String(req.body.notes||""),items:lines,purchasePlan:{id:selectedPlan.id,name:selectedPlan.name,description:selectedPlan.description},subtotal,shipping,total:subtotal+shipping,status:"در انتظار بررسی",paymentStatus:"پرداخت در محل / نیازمند تأیید",createdAt:new Date().toISOString()};
+ lines.forEach(l=>{db.products.find(x=>x.id===l.productId).stock-=l.qty;});db.orders.unshift(order);save();res.json({ok:true,order});
+});
+app.put("/api/orders/:id/status",admin,(req,res)=>{
+ const o=db.orders.find(x=>x.id===Number(req.params.id));if(!o)return res.status(404).json({error:"سفارش پیدا نشد."});
+ const allowed=["در انتظار بررسی","تأیید شده","در حال آماده‌سازی","ارسال شده","تحویل شده","لغو شده"];
+ if(!allowed.includes(req.body.status))return res.status(400).json({error:"وضعیت نامعتبر است."});
+ if(req.body.status==="لغو شده"&&o.status!=="لغو شده")o.items.forEach(l=>{const x=db.products.find(p=>p.id===l.productId);if(x)x.stock+=l.qty;});
+ o.status=req.body.status;save();res.json(o);
+});
+
+
+app.get("/api/plans",(req,res)=>res.json((db.purchasePlans||[]).filter(p=>p.active!==false)));
+app.post("/api/plans",admin,(req,res)=>{const name=String(req.body.name||"").trim();if(!name)return res.status(400).json({error:"نام طرح را وارد کنید."});const plan={id:Date.now(),name,description:String(req.body.description||""),kind:String(req.body.kind||"custom"),active:true};db.purchasePlans.unshift(plan);save();res.json(plan);});
+app.delete("/api/plans/:id",admin,(req,res)=>{db.purchasePlans=db.purchasePlans.filter(p=>p.id!==Number(req.params.id));save();res.json({ok:true});});
+app.delete("/api/orders/:id",admin,(req,res)=>{const i=db.orders.findIndex(o=>o.id===Number(req.params.id));if(i<0)return res.status(404).json({error:"فاکتور پیدا نشد."});const o=db.orders[i];if(o.status!=="لغو شده")o.items.forEach(l=>{const p=db.products.find(x=>x.id===l.productId);if(p)p.stock+=l.qty;});db.orders.splice(i,1);save();res.json({ok:true});});
+
+
+// Basic national-code format/check-digit validation only.
+// This records that the customer entered a structurally valid code; it does NOT
+// verify the person's legal identity or SIM ownership. The code itself is not stored.
+function normalizeDigits(value){
+ return String(value||'').replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+}
+function isValidIranNationalCode(value){
+  const c=normalizeDigits(value).replace(/\D/g,'');
+  if(!/^\d{10}$/.test(c) || /^([0-9])\1{9}$/.test(c)) return false;
+  const check=Number(c[9]); let sum=0;
+  for(let i=0;i<9;i++) sum+=Number(c[i])*(10-i);
+  const r=sum%11;
+  return (r<2 && check===r) || (r>=2 && check===11-r);
+}
+app.get('/api/identity/status',signed,(req,res)=>{
+ const user=db.users.find(u=>u.id===req.session.user.id);
+ res.json({status:user?.identityStatus||'not_started',submittedAt:user?.identitySubmittedAt||null,phone:req.session.user.phone});
+});
+app.post('/api/identity/verify',signed,(req,res)=>{
+ const nationalCode=normalizeDigits(req.body.nationalCode).replace(/\D/g,'');
+ if(!isValidIranNationalCode(nationalCode)) return res.status(400).json({error:'کد ملی معتبر نیست؛ لطفاً ۱۰ رقم را بررسی کنید.'});
+ const user=db.users.find(u=>u.id===req.session.user.id);
+ if(user){user.identityStatus='code_submitted';user.identitySubmittedAt=new Date().toISOString();save();}
+ res.json({ok:true,status:'code_submitted',message:'کد ملی ثبت شد و ساختار آن بررسی شد. این مرحله تأیید رسمی هویت نیست.'});
+});
+
+app.listen(PORT,()=>console.log(`Emarat Crystal is running: http://localhost:${PORT}`));
