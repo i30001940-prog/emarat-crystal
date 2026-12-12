@@ -164,7 +164,60 @@ app.post('/api/identity/verify',signed,(req,res)=>{
  if(user){user.identityStatus='code_submitted';user.identitySubmittedAt=new Date().toISOString();save();}
  res.json({ok:true,status:'code_submitted',message:'کد ملی ثبت شد و ساختار آن بررسی شد. این مرحله تأیید رسمی هویت نیست.'});
 });
+const XLSX = require("xlsx");
 
+// خروجی اکسل فقط برای مدیر
+app.get("/api/admin/customers-excel", admin, (req, res) => {
+  try {
+    const customers = db.users.filter(user => user.role !== "admin");
+
+    const rows = customers.map(user => {
+      const orders = db.orders.filter(
+        order => order.userId === user.id
+      );
+
+      const lastOrder = orders[0];
+
+      return {
+        "نام مشتری": user.name || "ثبت نشده",
+        "شماره موبایل": user.phone || "",
+        "تعداد سفارش": orders.length,
+        "آخرین آدرس": lastOrder?.address || "ثبت نشده",
+        "وضعیت کد ملی": user.identityStatus === "code_submitted"
+          ? "ثبت شده"
+          : "ثبت نشده",
+        "تاریخ ثبت کد ملی": user.identitySubmittedAt || "—",
+        "تاریخ عضویت": user.createdAt || "—"
+      };
+    });
+
+    const worksheet = XLSX.utils.json_to_sheet(rows);
+    const workbook = XLSX.utils.book_new();
+
+    XLSX.utils.book_append_sheet(workbook, worksheet, "مشتریان");
+
+    const buffer = XLSX.write(workbook, {
+      type: "buffer",
+      bookType: "xlsx"
+    });
+
+    res.setHeader(
+      "Content-Disposition",
+      'attachment; filename="customers.xlsx"'
+    );
+
+    res.setHeader(
+      "Content-Type",
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+    );
+
+    res.send(buffer);
+
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: "خطا در ساخت فایل اکسل" });
+  }
+});
 app.get("/", (req, res) => {
   res.sendFile(path.join(__dirname, "index.html"));
 });
