@@ -1,5 +1,4 @@
-
-};const $=s=>document.querySelector(s);
+const $=s=>document.querySelector(s);
 let currentUser=null, dashboard=null, currentSection="home", activePhone="";
 const login=$("#login"), app=$("#app");
 function toast(t){const el=$("#toast");el.textContent=t;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),2400)}
