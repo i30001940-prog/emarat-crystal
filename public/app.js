@@ -593,3 +593,4 @@ const supportOriginalShowApp = showApp;
 showApp = function(user) {
   supportOriginalShowApp(user);
   initSupportUI();
+};
