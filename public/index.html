@@ -1,40 +1,80 @@
-✧
-عمارت کریستال
-زیبایی در جزئیات
-
-فروشگاه اینترنتی عمارت کریستال
-در عمارت کریستال می‌توانید محصولات فروشگاه را مشاهده کنید، جزئیات کالاها را بررسی کنید و سفارش خود را ثبت کنید.
-
-شماره موبایل
-0912xxxxxxx
- دریافت کد ورود
-ورود مدیر فروشگاه
-
-نام کاربری
-نام کاربری مدیر
- رمز عبور
-رمز عبور
- ورود به پنل مدیریت بازگشت
-کد ورود
-کد ۶ رقمی
-ورود به سایت تغییر شماره موبایل
-برای مشتریان، کد ورود شما در همین صفحه نمایش داده می‌شود.
-✧
-عمارت کریستالفروشگاه و پنل مدیریت
-خروج
-داشبورد فروشگاه
-خوش آمدید به عمارت کریستال
-مدیریت فروشگاه، محصولات و مشتریان در یک نگاه
-
-◇
-♙پروفایل ▣سفارش‌ها ♡علاقه‌مندی‌ها ⌖آدرس‌ها ✓احراز هویت
-محصولات عمارت کریستال
-محصولات را انتخاب و به سبد خرید اضافه کنید
-
-سبد خرید ۰
-ناحیه مدیریت
-بخش‌هایی که به آن‌ها دسترسی دارید
-
-مدیر کل سیستم
-⬡محصولاتفهرست و مدیریت کالاهای فروشگاه ◇برندهامشاهده و مدیریت برندهای محصولات ♧دسته‌بندی‌هامدیریت گروه‌های کالا ▤پرداخت‌هابررسی تراکنش‌های پرداخت ♙کاربرانفهرست و جزئیات کاربران ✓احراز هویتوضعیت تطبیق کد ملی و موبایل مشتریان ▦سفارش‌هابررسی سفارش‌های کاربران ▤طرح‌های چکیشرایط و مهلت ثبت چک ▧گالری تصاویراسلایدر طرح‌های اقساطی ▱کیف پول کاربرانمشاهده موجودی کیف پول کاربران ⇄درخواست‌های سرویس‌هابررسی درخواست‌های سرویس خارجی ◎اخبار فروش صنفیمحتوا و تراکنش‌های اخبار ✣محتوای فروش صنفیپردازش و مدیریت محتوای محصولات ♧دسترسی کاربرانتنظیم محتوای دسترسی کاربران ♢مدیریت نقش‌هاتعریف نقش و مجوزهای آن ♡مدیریت استراتژی‌هانتایج استعلام، بررسی درخواست‌ها و پیگیری خطاها ◷طرح‌های خریدتعریف طرح‌های نقدی و اقساطی ▤مدیریت خریدهای چکیبررسی درخواست‌های قراردادها و اصل چک‌ها
-⌂خانه◫دسته‌ها▦بیشتر🛒سبد خرید♙حساب کاربری
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="google-site-verification" content="LGUI1LyiCl6kH0Zl59JfvujYq89dqIOl0BPRrD8cpKA" />
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>عمارت کریستال</title><link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div id="login" class="login-wrap">
+  <div class="login-card">
+    <div class="logo">✧</div><h1>عمارت کریستال</h1><p class="muted">زیبایی در جزئیات</p>
+    <div id="phoneStep">
+      <label>شماره موبایل</label><input id="phone" inputmode="numeric" maxlength="11" placeholder="0912xxxxxxx">
+      <button id="sendBtn" class="primary">دریافت کد ورود</button>
+    </div>
+    <div id="adminStep" class="hidden">
+      <p class="admin-login-note">ورود مدیر فروشگاه</p>
+      <label>نام کاربری</label><input id="adminUsername" autocomplete="username" placeholder="نام کاربری مدیر">
+      <label>رمز عبور</label><input id="adminPassword" type="password" autocomplete="current-password" placeholder="رمز عبور">
+      <button id="adminLoginBtn" class="primary">ورود به پنل مدیریت</button>
+      <button id="adminBackBtn" class="text-btn">بازگشت</button>
+    </div>
+    <div id="codeStep" class="hidden">
+      <label>کد ورود</label><input id="code" inputmode="numeric" maxlength="6" placeholder="کد ۶ رقمی">
+      <div id="demoCode" class="demo-code hidden"></div>
+      <button id="verifyBtn" class="primary">ورود به سایت</button>
+      <button id="backBtn" class="text-btn">تغییر شماره موبایل</button>
+    </div>
+    <small>برای مشتریان، کد ورود شما در همین صفحه نمایش داده می‌شود.</small>
+    <div id="loginError" class="error"></div>
+  </div>
+</div>
+<div id="app" class="hidden">
+  <header class="topbar"><div class="brand"><span class="brand-mark">✧</span><div><b>عمارت کریستال</b><small>فروشگاه و پنل مدیریت</small></div></div><div class="top-actions"><span id="who"></span><button id="logout" class="outline">خروج</button></div></header>
+  <main>
+    <section class="welcome"><div><span class="eyebrow">داشبورد فروشگاه</span><h2>خوش آمدید به عمارت کریستال</h2><p>مدیریت فروشگاه، محصولات و مشتریان در یک نگاه</p></div><div class="gem">◇</div></section>
+    <section class="quick-grid">
+      <button class="quick" data-section="profile"><i>♙</i><b>پروفایل</b></button>
+      <button class="quick" data-section="orders"><i>▣</i><b>سفارش‌ها</b></button>
+      <button class="quick" data-section="favorites"><i>♡</i><b>علاقه‌مندی‌ها</b></button>
+      <button class="quick" data-section="addresses"><i>⌖</i><b>آدرس‌ها</b></button>
+      <button class="quick" data-section="identity"><i>✓</i><b>احراز هویت</b></button>
+    </section>
+    <section id="storefront" class="storefront"><div class="store-head"><div><h3>محصولات عمارت کریستال</h3><p>محصولات را انتخاب و به سبد خرید اضافه کنید</p></div><button class="cart-chip" id="openCart">سبد خرید <b id="cartCount">۰</b></button></div><div id="storeProducts" class="store-products"></div></section>
+    <section class="admin-panel">
+      <div class="panel-heading"><div><h3>ناحیه مدیریت</h3><p>بخش‌هایی که به آن‌ها دسترسی دارید</p></div><span class="admin-pill" id="roleLabel">مدیر کل سیستم</span></div>
+      <div id="tiles" class="tiles">
+        <button class="tile" data-section="products"><i>⬡</i><b>محصولات</b><small>فهرست و مدیریت کالاهای فروشگاه</small></button>
+        <button class="tile warm" data-section="support">
+  <i>✧</i>
+  <b>پشتیبانی آنلاین</b>
+  <small>گفتگوی مستقیم با مشتریان و پاسخ‌گویی مدیران</small>
+</button>
+        <button class="tile" data-section="brands"><i>◇</i><b>برندها</b><small>مشاهده و مدیریت برندهای محصولات</small></button>
+        <button class="tile" data-section="categories"><i>♧</i><b>دسته‌بندی‌ها</b><small>مدیریت گروه‌های کالا</small></button>
+        <button class="tile warm" data-section="payments"><i>▤</i><b>پرداخت‌ها</b><small>بررسی تراکنش‌های پرداخت</small></button>
+        <button class="tile purple" data-section="users"><i>♙</i><b>کاربران</b><small>فهرست و جزئیات کاربران</small></button>
+        <button class="tile" data-section="identity"><i>✓</i><b>احراز هویت</b><small>وضعیت تطبیق کد ملی و موبایل مشتریان</small></button>
+        <button class="tile purple" data-section="orders"><i>▦</i><b>سفارش‌ها</b><small>بررسی سفارش‌های کاربران</small></button>
+        <button class="tile purple" data-section="checks"><i>▤</i><b>طرح‌های چکی</b><small>شرایط و مهلت ثبت چک</small></button>
+        <button class="tile" data-section="gallery"><i>▧</i><b>گالری تصاویر</b><small>اسلایدر طرح‌های اقساطی</small></button>
+        <button class="tile warm" data-section="wallet"><i>▱</i><b>کیف پول کاربران</b><small>مشاهده موجودی کیف پول کاربران</small></button>
+        <button class="tile purple" data-section="external"><i>⇄</i><b>درخواست‌های سرویس‌ها</b><small>بررسی درخواست‌های سرویس خارجی</small></button>
+        <button class="tile purple" data-section="content"><i>◎</i><b>اخبار فروش صنفی</b><small>محتوا و تراکنش‌های اخبار</small></button>
+        <button class="tile purple" data-section="content"><i>✣</i><b>محتوای فروش صنفی</b><small>پردازش و مدیریت محتوای محصولات</small></button>
+        <button class="tile pink" data-section="access"><i>♧</i><b>دسترسی کاربران</b><small>تنظیم محتوای دسترسی کاربران</small></button>
+        <button class="tile pink" data-section="roles"><i>♢</i><b>مدیریت نقش‌ها</b><small>تعریف نقش و مجوزهای آن</small></button>
+        <button class="tile purple" data-section="security"><i>♡</i><b>مدیریت استراتژی‌ها</b><small>نتایج استعلام، بررسی درخواست‌ها و پیگیری خطاها</small></button>
+        <button class="tile" data-section="plans"><i>◷</i><b>طرح‌های خرید</b><small>تعریف طرح‌های نقدی و اقساطی</small></button>
+        <button class="tile purple" data-section="checks"><i>▤</i><b>مدیریت خریدهای چکی</b><small>بررسی درخواست‌های قراردادها و اصل چک‌ها</small></button>
+      </div>
+    </section>
+    <section id="workspace" class="workspace hidden"></section>
+  </main>
+  <nav class="bottom-nav"><button data-section="home" class="active"><span>⌂</span>خانه</button><button data-section="categories"><span>◫</span>دسته‌ها</button><button data-section="more"><span>▦</span>بیشتر</button><button data-section="cart"><span>🛒</span>سبد خرید</button><button data-section="account"><span>♙</span>حساب کاربری</button></nav>
+</div>
+<div id="toast" class="toast"></div>
+<script src="/app.js"></script>
+</body></html>
