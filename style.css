@@ -19,310 +19,207 @@ main{max-width:1180px;margin:28px auto;padding:0 22px 110px}.welcome{background:
 
 /* Final bottom navigation and customer sections */
 #app{padding-bottom:86px}.bottom-nav{position:fixed;z-index:50;bottom:0;left:0;right:0;display:flex;justify-content:space-around;align-items:center;background:rgba(255,255,255,.97);backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:8px max(8px,env(safe-area-inset-left)) calc(8px + env(safe-area-inset-bottom));box-shadow:0 -5px 24px rgba(20,60,48,.08)}.bottom-nav button{border:0;background:transparent;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:3px;min-width:58px;padding:5px 9px;border-radius:12px;font:inherit;font-size:11px;cursor:pointer}.bottom-nav button span{font-size:21px;line-height:1.2}.bottom-nav button.active{background:var(--mint);color:var(--green);font-weight:800}.category-pills{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}.category-pill{border:1px solid var(--line);background:#fff;border-radius:20px;padding:8px 14px;color:var(--dark);font:inherit}.category-pill:focus,.category-pill:hover{background:var(--mint);color:var(--green)}.more-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.more-item{border:1px solid var(--line);border-radius:15px;background:#fff;padding:18px 8px;display:flex;flex-direction:column;align-items:center;gap:8px;color:var(--dark);font:inherit}.more-item span{font-size:24px;color:var(--green)}.account-card{text-align:center;background:var(--mint);border-radius:18px;padding:22px;margin:12px 0}.account-avatar{font-size:36px;color:var(--green)}.account-links{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}.account-links button{border:1px solid var(--line);border-radius:12px;padding:13px;background:#fff;color:var(--dark);font:inherit}.bottom-nav button:active,.more-item:active{transform:scale(.98)}@media(max-width:420px){.bottom-nav button{min-width:0;flex:1;padding:5px 2px;font-size:10px}.more-grid{grid-template-columns:repeat(2,1fr)}}
-#workspace {
-  scroll-margin-top: 90px;
+
+
+/* ===== FORCE BLACK / GOLD THEME ===== */
+:root{
+  --green:#d6b46a !important;
+  --dark:#f0d99f !important;
+  --mint:#342b1d !important;
+  --line:#6b5632 !important;
+  --muted:#c0b49d !important;
+  --bg:#100f0e !important;
+}
+html,body{background:#100f0e!important;color:#f4ead5!important}
+body{color-scheme:dark}
+.login-wrap{background:radial-gradient(ellipse at 50% 0%,#42331e 0%,#1b1813 48%,#0b0b0b 100%)!important}
+.login-card,.admin-panel,.workspace,.storefront,.quick,.tile,.product-row,
+.store-product,.account-links button,.more-item,.identity-card,
+.invoice-paper,.actions button,.secondary{
+  background:#1d1a16!important;color:#f4ead5!important;border-color:#6b5632!important
+}
+.topbar{background:#171411!important;border-color:#6b5632!important}
+.brand b,.login-card h1,.welcome h2,.panel-heading h3,.store-head h3,
+.workspace h3,.invoice-brand{color:#f0d28b!important}
+.brand small,.muted,.top-actions,.welcome p,.panel-heading p,
+.tile small,.store-head p,.store-product p,.invoice-meta{color:#c0b49d!important}
+.brand-mark,.login-card .logo,.quick i,.tile i{
+  background-color:#342b1d!important;color:#e8c879!important
+}
+.outline,.category-pill,.plan-select,.cart-line button{
+  background:#282219!important;color:#f0d28b!important;border-color:#80683e!important
+}
+input,.checkout-form textarea{background:#11100e!important;color:#fff!important;border-color:#6b5632!important}
+input:focus{border-color:#e1bd68!important;box-shadow:0 0 0 3px #d6b46a25!important}
+.primary,.add-btn,.store-product button,.checkout-form button,
+.invoice-actions button{
+  background:linear-gradient(135deg,#f0d28b,#b18438)!important;
+  color:#17120a!important;border:1px solid #f4dfa8!important;font-weight:800
+}
+.text-btn,.eyebrow,.more-item span,.account-avatar{color:#e5c477!important}
+.demo-code,.admin-login-note,.admin-pill,.cart-chip,.order-plan,
+.identity-status,.account-card,.invoice-total{
+  background:#342b1d!important;color:#f0d28b!important;border-color:#80683e!important
+}
+.welcome{background:linear-gradient(110deg,#352a1b,#171411)!important;border-color:#80683e!important}
+.gem{background:#292117!important;color:#e8c879!important}
+.tile:hover,.quick:hover{border-color:#e0bd70!important;box-shadow:0 8px 24px #0009!important}
+.tile.warm i{background:#3a2b19!important;color:#e5b96b!important}
+.tile.purple i{background:#292333!important;color:#c5a9ed!important}
+.tile.pink i{background:#38252a!important;color:#e5a5b3!important}
+.product-art{background:linear-gradient(140deg,#3a2e1d,#171411)!important;color:#e8c879!important}
+.bottom-nav{
+  position:fixed!important;z-index:9999!important;
+  left:0!important;right:0!important;bottom:0!important;
+  width:100%!important;transform:none!important;
+  display:flex!important;justify-content:space-around!important;align-items:stretch!important;
+  gap:2px!important;box-sizing:border-box!important;
+  min-height:66px!important;
+  padding:7px 5px calc(9px + env(safe-area-inset-bottom))!important;
+  background:rgba(20,18,15,.99)!important;
+  border:0!important;border-top:2px solid #9a783d!important;
+  border-radius:0!important;
+  box-shadow:0 -6px 24px #000b!important;
+  backdrop-filter:blur(14px)!important;
+}
+.bottom-nav button{
+  flex:1 1 0!important;min-width:0!important;width:20%!important;
+  display:flex!important;flex-direction:column!important;
+  justify-content:center!important;align-items:center!important;
+  gap:4px!important;padding:5px 1px!important;margin:0!important;
+  border:0!important;border-radius:10px!important;
+  background:transparent!important;color:#e0d4bd!important;
+  font-family:Vazirmatn,Tahoma,sans-serif!important;
+  font-size:clamp(9px,2.7vw,12px)!important;
+  line-height:1.35!important;white-space:nowrap!important;
+  opacity:1!important;visibility:visible!important;
+}
+.bottom-nav button span{
+  display:block!important;font-size:21px!important;line-height:1.1!important;
+  color:#e4c477!important;opacity:1!important;visibility:visible!important
+}
+.bottom-nav button.active{
+  background:#3a2d1b!important;color:#ffe4a0!important;font-weight:800!important
+}
+.bottom-nav button.active span{color:#ffe4a0!important}
+#app{padding-bottom:calc(100px + env(safe-area-inset-bottom))!important}
+main{padding-bottom:calc(115px + env(safe-area-inset-bottom))!important}
+.toast{background:#392d1b!important;color:#ffe8b5!important;border:1px solid #9a783d!important}
+.invoice-paper{background:#1d1a16!important;color:#f4ead5!important}
+.invoice-table th,.invoice-table td,.cart-line{border-color:#6b5632!important}
+.category-pill:focus,.category-pill:hover{background:#3a2e1d!important;color:#ffe4a0!important}
+@media(max-width:700px){
+  .bottom-nav{min-height:70px!important}
+  .bottom-nav button{font-size:10px!important;min-width:0!important}
+  .bottom-nav button span{font-size:22px!important}
+  #app{padding-bottom:calc(105px + env(safe-area-inset-bottom))!important}
+}
+@media(max-width:360px){
+  .bottom-nav button{font-size:9px!important;letter-spacing:-.2px!important}
+  .bottom-nav button span{font-size:20px!important}
+}
+/* Logo image: put the supplied image at public/emarat-logo.png */
+.login-card .logo{
+  width:min(100%,290px)!important;height:auto!important;aspect-ratio:1/1!important;
+  margin:0 auto 15px!important;border-radius:18px!important;
+  background-image:url('/emarat-logo.png')!important;background-size:cover!important;
+  background-position:center!important;color:transparent!important;font-size:0!important;
+  border:1px solid #80683e!important;box-shadow:0 10px 28px #0009!important
+}
+.brand-mark{
+  background-image:url('/emarat-logo.png')!important;background-size:cover!important;
+  background-position:center!important;color:transparent!important;font-size:0!important;
+  border:1px solid #80683e!important
 }
 
-html {
-  scroll-behavior: smooth;
+
+/* ===== FINAL MOBILE FIX: full-width black/gold navigation ===== */
+html, body {
+  width: 100% !important;
+  min-width: 0 !important;
+  overflow-x: hidden !important;
+  background: #100f0e !important;
 }
-
-
-
-/* ===== EMARAT CRYSTAL - BROWN & GOLD THEME ===== */
-
-:root {
-  --green: #493021;
-  --dark: #211711;
-  --mint: #f4ebdd;
-  --line: #dfc7a8;
-  --muted: #88796b;
-  --bg: #f8f4ef;
-
-  --brown: #493021;
-  --brown-dark: #211711;
-  --gold: #bd965f;
-  --cream: #f4ebdd;
+#app {
+  width: 100% !important;
+  max-width: 100% !important;
+  overflow: visible !important;
 }
-
-/* General */
-body {
-  background: #f8f4ef !important;
-  color: #211711 !important;
-}
-
-/* Header */
-header,
-.topbar {
-  background: #211711 !important;
-  color: #f4ebdd !important;
-}
-
-/* Main buttons */
-.primary,
-.add-btn,
-button.primary {
-  background: #493021 !important;
-  color: #fff !important;
-  border: 1px solid #bd965f !important;
-}
-
-button,
-.primary,
-.add-btn {
-  transition: .2s ease;
-}
-
-/* Cards and panels */
-.card,
-.product-card,
-.panel {
-  background: #fff !important;
-  border-color: #dfc7a8 !important;
-  color: #211711;
-}
-
-/* Login */
-.login,
-.login-page {
-  background: linear-gradient(135deg, #f8f4ef, #f4ebdd) !important;
-}
-
-.login-card {
-  background: #fff !important;
-  border-color: #dfc7a8 !important;
-}
-
-/* Inputs */
-input,
-select,
-textarea {
-  border-color: #dfc7a8 !important;
-  color: #211711 !important;
-}
-
-input:focus,
-select:focus,
-textarea:focus {
-  border-color: #bd965f !important;
-  outline-color: #bd965f !important;
-}
-
-/* Welcome section */
-.welcome,
-.welcome-banner {
-  background: linear-gradient(135deg, #f4ebdd, #fff) !important;
-  border-color: #dfc7a8 !important;
-}
-
-/* Icons and labels */
-.eyebrow,
-.identity-status,
-.active,
-.selected {
-  color: #bd965f !important;
-}
-
-/* Product art */
-.product-art {
-  background: linear-gradient(135deg, #f4ebdd, #f8f4ef) !important;
-  color: #493021 !important;
-}
-
-/* Bottom navigation */
 .bottom-nav {
-  background: #211711 !important;
-  border-top: 2px solid #bd965f !important;
-  box-shadow: 0 -4px 18px rgba(33, 23, 17, .15) !important;
+  position: fixed !important;
+  display: flex !important;
+  left: 0 !important;
+  right: auto !important;
+  bottom: 0 !important;
+  width: 100vw !important;
+  max-width: 100vw !important;
+  min-width: 100vw !important;
+  margin: 0 !important;
+  transform: none !important;
+  box-sizing: border-box !important;
+  padding-left: max(5px, env(safe-area-inset-left)) !important;
+  padding-right: max(5px, env(safe-area-inset-right)) !important;
+  padding-bottom: calc(8px + env(safe-area-inset-bottom)) !important;
+  min-height: calc(68px + env(safe-area-inset-bottom)) !important;
+  border-radius: 0 !important;
+  background: #171411 !important;
+  border: 0 !important;
+  border-top: 2px solid #9a783d !important;
+  box-shadow: 0 -6px 24px #000b !important;
+  z-index: 2147483000 !important;
 }
-
 .bottom-nav button {
-  color: #f4ebdd !important;
+  flex: 1 1 20% !important;
+  width: 20% !important;
+  min-width: 0 !important;
+  max-width: 20% !important;
+  margin: 0 !important;
+  padding: 5px 0 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex-direction: column !important;
+  white-space: nowrap !important;
+  overflow: visible !important;
+  color: #e0d4bd !important;
+  background: transparent !important;
+  font-size: clamp(9px, 2.8vw, 12px) !important;
+  line-height: 1.3 !important;
 }
-
+.bottom-nav button span {
+  display: block !important;
+  color: #e4c477 !important;
+  font-size: 22px !important;
+  line-height: 1.1 !important;
+}
 .bottom-nav button.active {
-  color: #e0b879 !important;
+  color: #ffe4a0 !important;
+  background: #3a2d1b !important;
+}
+.bottom-nav button.active span {
+  color: #ffe4a0 !important;
+}
+main {
+  padding-bottom: calc(125px + env(safe-area-inset-bottom)) !important;
+}
+#app {
+  padding-bottom: calc(100px + env(safe-area-inset-bottom)) !important;
 }
 
-/* Links */
-a {
-  color: #80552f;
+/* Ensure the gold palette wins over the original green styles */
+:root {
+  --green: #d6b46a !important;
+  --dark: #f0d99f !important;
+  --mint: #342b1d !important;
+  --line: #6b5632 !important;
+  --muted: #c0b49d !important;
+  --bg: #100f0e !important;
 }
-
-/* Footer */
-footer {
-  background: #211711 !important;
-  color: #f4ebdd !important;
-}
-
-/* Hover */
-button:hover,
-.card:hover,
-.product-card:hover {
-  border-color: #bd965f !important;
-}
-
-/* Demo code */
-.demo-code {
-  background: #f4ebdd !important;
-  color: #493021 !important;
-  border-color: #bd965f !important;
-}
-
-/* Identity card */
-.identity-card {
-  background: #f8f4ef !important;
-  border-color: #dfc7a8 !important;
-}
-
-/* Purple and pink tiles: match the main theme */
-.tile.purple,
-.tile.pink {
-  background: #f4ebdd !important;
-  color: #493021 !important;
-  border-color: #dfc7a8 !important;
-}
-
-/* Invoice */
-.invoice,
-.invoice-card {
-  border-color: #dfc7a8 !important;
-}
-
-.invoice-total {
-  color: #493021 !important;
-}
-
-/* Status colors */
-.status,
-.badge {
-  border-color: #dfc7a8 !important;
-}
-
-/* Mobile spacing */
-@media (max-width: 768px) {
-  .bottom-nav {
-    position: fixed !important;
-    left: 0 !important;
-    right: 0 !important;
-    bottom: 0 !important;
-    z-index: 9999 !important;
-    padding-bottom: env(safe-area-inset-bottom) !important;
-  }
-
-  body {
-    padding-bottom: 85px !important;
-  }
-}
-
-/* ===== MOBILE BOTTOM NAV FIX ===== */
-
-@media (max-width: 768px) {
-
-  body {
-    padding-bottom: 90px !important;
-  }
-
-  .bottom-nav {
-    position: fixed !important;
-    bottom: 0 !important;
-    left: 0 !important;
-    right: 0 !important;
-
-    width: 100% !important;
-    min-height: 68px !important;
-
-    display: flex !important;
-    flex-direction: row !important;
-    justify-content: space-around !important;
-    align-items: center !important;
-
-    padding: 8px 4px calc(8px + env(safe-area-inset-bottom)) !important;
-    margin: 0 !important;
-
-    background: #211711 !important;
-    border-top: 2px solid #bd965f !important;
-
-    z-index: 99999 !important;
-    box-sizing: border-box !important;
-  }
-
-  .bottom-nav button {
-    flex: 1 1 20% !important;
-    min-width: 0 !important;
-    min-height: 48px !important;
-
-    display: flex !important;
-    flex-direction: column !important;
-    justify-content: center !important;
-    align-items: center !important;
-
-    gap: 4px !important;
-    padding: 5px 2px !important;
-    margin: 0 !important;
-
-    color: #f4ebdd !important;
-    background: transparent !important;
-    border: none !important;
-
-    font-size: 11px !important;
-    white-space: nowrap !important;
-  }
-
-  .bottom-nav button.active {
-    color: #e0b879 !important;
-  }
-
-  .bottom-nav button svg {
-    width: 21px !important;
-    height: 21px !important;
-    flex-shrink: 0 !important;
-  }
-}
-
-/* FIX: FULL WIDTH MOBILE BOTTOM NAV */
-
-@media (max-width: 768px) {
-  html,
-  body {
-    width: 100% !important;
-    max-width: 100% !important;
-    overflow-x: hidden !important;
-  }
-
-  .bottom-nav {
-    position: fixed !important;
-    left: 0 !important;
-    right: 0 !important;
-    bottom: 0 !important;
-
-    width: 100% !important;
-    max-width: 100vw !important;
-    min-width: 0 !important;
-
-    box-sizing: border-box !important;
-    transform: none !important;
-
-    display: flex !important;
-    justify-content: space-around !important;
-    align-items: center !important;
-
-    padding: 8px 4px calc(8px + env(safe-area-inset-bottom)) !important;
-    margin: 0 !important;
-
-    z-index: 999999 !important;
-  }
-
-  .bottom-nav button {
-    flex: 1 1 0 !important;
-    width: 20% !important;
-    min-width: 0 !important;
-    max-width: 20% !important;
-    box-sizing: border-box !important;
-    padding: 5px 0 !important;
-    margin: 0 !important;
-    overflow: hidden !important;
-    white-space: nowrap !important;
-    font-size: 10px !important;
-  }
+body, html { background-color: #100f0e !important; color: #f4ead5 !important; }
+.topbar, .login-card, .admin-panel, .workspace, .storefront,
+.quick, .tile, .product-row, .store-product, .identity-card,
+.invoice-paper, .more-item, .account-links button {
+  background-color: #1d1a16 !important;
+  color: #f4ead5 !important;
+  border-color: #6b5632 !important;
 }
