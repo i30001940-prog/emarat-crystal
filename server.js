@@ -218,6 +218,74 @@ app.get("/api/admin/customers-excel", admin, (req, res) => {
     res.status(500).json({ error: "خطا در ساخت فایل اکسل" });
   }
 });
+
+// خروجی کامل اکسل برای مدیر
+app.get("/api/admin/export-excel", admin, (req, res) => {
+  try {
+    const workbook = XLSX.utils.book_new();
+
+    // مشتریان
+    const customers = db.users
+      .filter(u => u.role !== "admin")
+      .map(u => ({
+        "نام مشتری": u.name || "ثبت نشده",
+        "شماره موبایل": u.phone || "",
+        "وضعیت ثبت کد ملی": u.identityStatus === "code_submitted" ? "ثبت شده" : "ثبت نشده",
+        "تاریخ عضویت": u.createdAt || ""
+      }));
+
+    // محصولات
+    const products = (db.products || []).map(p => ({
+      "نام محصول": p.name || "",
+      "دسته‌بندی": p.category || "",
+      "قیمت": Number(p.price || 0),
+      "موجودی": Number(p.stock || 0),
+      "توضیحات": p.description || ""
+    }));
+
+    // سفارش‌ها
+    const orders = (db.orders || []).map(o => ({
+      "کد سفارش": o.code || "",
+      "نام مشتری": o.name || "",
+      "شماره موبایل": o.phone || "",
+      "محصولات": (o.items || []).map(i => `${i.name} × ${i.qty}`).join("، "),
+      "مبلغ کالاها": Number(o.subtotal || 0),
+      "هزینه ارسال": Number(o.shipping || 0),
+      "مبلغ نهایی": Number(o.total || 0),
+      "وضعیت سفارش": o.status || "",
+      "وضعیت پرداخت": o.paymentStatus || "",
+      "تاریخ سفارش": o.createdAt || ""
+    }));
+
+    // پرداخت‌ها
+    const payments = (db.payments || []).map(p => ({
+      "شناسه": p.id || "",
+      "عنوان": p.title || "",
+      "مبلغ": Number(p.amount || 0),
+      "وضعیت": p.status || "",
+      "تاریخ": p.createdAt || ""
+    }));
+
+    XLSX.utils.book_append_sheet(workbook, XLSX.utils.json_to_sheet(customers), "مشتریان");
+    XLSX.utils.book_append_sheet(workbook, XLSX.utils.json_to_sheet(products), "محصولات");
+    XLSX.utils.book_append_sheet(workbook, XLSX.utils.json_to_sheet(orders), "سفارش‌ها");
+    XLSX.utils.book_append_sheet(workbook, XLSX.utils.json_to_sheet(payments), "پرداخت‌ها");
+
+    const buffer = XLSX.write(workbook, {
+      type: "buffer",
+      bookType: "xlsx"
+    });
+
+    res.setHeader("Content-Disposition", 'attachment; filename="emarat-crystal.xlsx"');
+    res.setHeader("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+    res.send(buffer);
+
+  } catch (error) {
+    console.error("Excel export error:", error);
+    res.status(500).json({ error: "ساخت فایل اکسل ناموفق بود." });
+  }
+});
+
 app.get("/", (req, res) => {
   res.sendFile(path.join(__dirname, "index.html"));
 });
