@@ -2,8 +2,9 @@ const express = require("express");
 const session = require("express-session");
 const fs = require("fs");
 const path = require("path");
-
+const crypto = require("crypto");
 const app = express();
+app.set("trust proxy", 1);
 const PORT = process.env.PORT || 3200;
 const ADMIN_PHONES = ["09131579970", "09135378198"];
 const ADMIN_CREDENTIALS = {
@@ -162,7 +163,142 @@ app.post('/api/identity/verify',signed,(req,res)=>{
  if(user){user.identityStatus='code_submitted';user.identitySubmittedAt=new Date().toISOString();save();}
  res.json({ok:true,status:'code_submitted',message:'کد ملی ثبت شد و ساختار آن بررسی شد. این مرحله تأیید رسمی هویت نیست.'});
 });
+const XLSX = require("xlsx");
+
+// خروجی اکسل فقط برای مدیر
+app.get("/api/admin/customers-excel", admin, (req, res) => {
+  try {
+    const customers = db.users.filter(user => user.role !== "admin");
+
+    const rows = customers.map(user => {
+      const orders = db.orders.filter(
+        order => order.userId === user.id
+      );
+
+      const lastOrder = orders[0];
+
+      return {
+        "نام مشتری": user.name || "ثبت نشده",
+        "شماره موبایل": user.phone || "",
+        "تعداد سفارش": orders.length,
+        "آخرین آدرس": lastOrder?.address || "ثبت نشده",
+        "وضعیت کد ملی": user.identityStatus === "code_submitted"
+          ? "ثبت شده"
+          : "ثبت نشده",
+        "تاریخ ثبت کد ملی": user.identitySubmittedAt || "—",
+        "تاریخ عضویت": user.createdAt || "—"
+      };
+    });
+
+    const worksheet = XLSX.utils.json_to_sheet(rows);
+    const workbook = XLSX.utils.book_new();
+
+    XLSX.utils.book_append_sheet(workbook, worksheet, "مشتریان");
+
+    const buffer = XLSX.write(workbook, {
+      type: "buffer",
+      bookType: "xlsx"
+    });
+
+    res.setHeader(
+      "Content-Disposition",
+      'attachment; filename="customers.xlsx"'
+    );
+
+    res.setHeader(
+      "Content-Type",
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+    );
+
+    res.send(buffer);
+
+  } catch (error) {
+    console.error(error);
+    res.status(500).json({ error: "خطا در ساخت فایل اکسل" });
+  }
+});
+
+// خروجی کامل اکسل برای مدیر
+app.get("/api/admin/export-excel", admin, (req, res) => {
+  try {
+    const workbook = XLSX.utils.book_new();
+
+    // مشتریان
+    const customers = db.users
+      .filter(u => u.role !== "admin")
+      .map(u => ({
+        "نام مشتری": u.name || "ثبت نشده",
+        "شماره موبایل": u.phone || "",
+        "وضعیت ثبت کد ملی": u.identityStatus === "code_submitted" ? "ثبت شده" : "ثبت نشده",
+        "تاریخ عضویت": u.createdAt || ""
+      }));
+
+    // محصولات
+    const products = (db.products || []).map(p => ({
+      "نام محصول": p.name || "",
+      "دسته‌بندی": p.category || "",
+      "قیمت": Number(p.price || 0),
+      "موجودی": Number(p.stock || 0),
+      "توضیحات": p.description || ""
+    }));
+
+    // سفارش‌ها
+    const orders = (db.orders || []).map(o => ({
+      "کد سفارش": o.code || "",
+      "نام مشتری": o.name || "",
+      "شماره موبایل": o.phone || "",
+      "محصولات": (o.items || []).map(i => `${i.name} × ${i.qty}`).join("، "),
+      "مبلغ کالاها": Number(o.subtotal || 0),
+      "هزینه ارسال": Number(o.shipping || 0),
+      "مبلغ نهایی": Number(o.total || 0),
+      "وضعیت سفارش": o.status || "",
+      "وضعیت پرداخت": o.paymentStatus || "",
+      "تاریخ سفارش": o.createdAt || ""
+    }));
+
+    // پرداخت‌ها
+    const payments = (db.payments || []).map(p => ({
+      "شناسه": p.id || "",
+      "عنوان": p.title || "",
+      "مبلغ": Number(p.amount || 0),
+      "وضعیت": p.status || "",
+      "تاریخ": p.createdAt || ""
+    }));
+
+    XLSX.utils.book_append_sheet(workbook, XLSX.utils.json_to_sheet(customers), "مشتریان");
+    XLSX.utils.book_append_sheet(workbook, XLSX.utils.json_to_sheet(products), "محصولات");
+    XLSX.utils.book_append_sheet(workbook, XLSX.utils.json_to_sheet(orders), "سفارش‌ها");
+    XLSX.utils.book_append_sheet(workbook, XLSX.utils.json_to_sheet(payments), "پرداخت‌ها");
+
+    const buffer = XLSX.write(workbook, {
+      type: "buffer",
+      bookType: "xlsx"
+    });
+
+    res.setHeader("Content-Disposition", 'attachment; filename="emarat-crystal.xlsx"');
+    res.setHeader("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+    res.send(buffer);
+
+  } catch (error) {
+    console.error("Excel export error:", error);
+    res.status(500).json({ error: "ساخت فایل اکسل ناموفق بود." });
+  }
+});
+
 app.get("/", (req, res) => {
   res.sendFile(path.join(__dirname, "public", "index.html"));
 });
-app.listen(PORT,()=>console.log(`Emarat Crystal is running: http://localhost:${PORT}`));
+
+app.get("/style.css", (req, res) => {
+  res.sendFile(path.join(__dirname, "public", "style.css"));
+});
+
+app.get("/app.js", (req, res) => {
+  res.sendFile(path.join(__dirname, "public", "app.js"));
+});
+app.get("/sitemap.xml", (req, res) => {
+  res.sendFile(path.join(__dirname, "public", "sitemap.xml"));
+});
+app.listen(PORT, "0.0.0.0", () => {
+  console.log(`Emarat Crystal is running on port ${PORT}`);
+});
