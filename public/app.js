@@ -1,3 +1,126 @@
+
+};const $=s=>document.querySelector(s);
+let currentUser=null, dashboard=null, currentSection="home", activePhone="";
+const login=$("#login"), app=$("#app");
+function toast(t){const el=$("#toast");el.textContent=t;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),2400)}
+async function api(url,opts={}){const r=await fetch(url,{headers:{"Content-Type":"application/json"},...opts});const d=await r.json();if(!r.ok)throw Error(d.error||"خطا در ارتباط");return d}
+async function boot(){try{const d=await api("/api/me");if(d.user)showApp(d.user)}catch(e){}}
+function showApp(user){currentUser=user;login.classList.add("hidden");app.classList.remove("hidden");$("#who").textContent=user.phone;$("#roleLabel").textContent=user.role==="admin"?"مدیر کل سیستم":"حساب کاربری";$("#tiles").style.display=user.role==="admin"?"grid":"none";if(user.role==="admin")loadDashboard();else toast("با موفقیت وارد شدید");}
+$("#sendBtn").onclick=async()=>{try{activePhone=$("#phone").value.trim();const d=await api("/api/send-code",{method:"POST",body:JSON.stringify({phone:activePhone})});$("#phoneStep").classList.add("hidden");$("#loginError").textContent="";if(d.adminLogin){$("#adminStep").classList.remove("hidden");$("#adminUsername").focus();}else{$("#codeStep").classList.remove("hidden");$("#demoCode").textContent="کد ورود شما: "+d.demoCode;$("#demoCode").classList.remove("hidden");}}catch(e){$("#loginError").textContent=e.message}};
+$("#adminLoginBtn").onclick=async()=>{try{const d=await api("/api/admin-login",{method:"POST",body:JSON.stringify({phone:activePhone,username:$("#adminUsername").value.trim(),password:$("#adminPassword").value})});showApp(d.user);}catch(e){$("#loginError").textContent=e.message}};
+$("#adminBackBtn").onclick=()=>{$("#adminStep").classList.add("hidden");$("#phoneStep").classList.remove("hidden");$("#adminPassword").value=""};
+$("#verifyBtn").onclick=async()=>{try{const d=await api("/api/verify-code",{method:"POST",body:JSON.stringify({phone:activePhone,code:$("#code").value.trim()})});showApp(d.user)}catch(e){$("#loginError").textContent=e.message}};
+$("#backBtn").onclick=()=>{$("#phoneStep").classList.remove("hidden");$("#codeStep").classList.add("hidden");$("#loginError").textContent=""};
+$("#logout").onclick=async()=>{await api("/api/logout",{method:"POST"});location.reload()};
+async function loadDashboard(){try{dashboard=await api("/api/dashboard");}catch(e){toast(e.message)}}
+function money(n){return Number(n||0).toLocaleString("fa-IR")+" تومان"}
+function section(title,body){
+ const w=$("#workspace");
+ w.classList.remove("hidden");
+ w.innerHTML=`
+ <div class="workspace-head">
+   <h3>${title}</h3>
+   <button class="secondary" id="closeWorkspace">بستن</button>
+ </div>
+ ${body}`;
+
+ $("#closeWorkspace").onclick=()=>{
+   w.classList.add("hidden");
+   window.scrollTo({top:0,behavior:"smooth"});
+ };
+
+ requestAnimationFrame(()=>{
+   w.scrollIntoView({
+     behavior:"smooth",
+     block:"start"
+   });
+ });
+}
+function openSection(s){
+ currentSection=s;
+ document.querySelectorAll(".bottom-nav button").forEach(b=>b.classList.toggle("active",b.dataset.section===s));
+ if(s==="categories"){
+  if(!ecStore)return renderStorefront().then(()=>openSection(s));
+  const cats=["همه محصولات",...(ecStore.categories||[])];
+  section("دسته‌بندی محصولات",`<div class="category-pills">${cats.map((c,i)=>`<button class="category-pill" data-cat="${i===0?"all":c}">${c}</button>`).join("")}</div><div id="categoryResults" class="store-products"></div>`);
+  const draw=(cat)=>{const items=cat==="all"?ecStore.products:ecStore.products.filter(x=>x.category===cat);$("#categoryResults").innerHTML=items.map(x=>`<article class="store-product"><div class="product-art">${x.image?`<img src="${x.image}" style="width:100%;height:100%;object-fit:cover;border-radius:12px">`:"◇"}</div><h4>${x.name}</h4><p>${x.description||x.category}</p><b>${money(x.price)}</b><button data-catadd="${x.id}" class="add-btn">افزودن به سبد</button></article>`).join("")||'<p class="empty">در این دسته هنوز کالایی وجود ندارد.</p>';document.querySelectorAll("[data-catadd]").forEach(b=>b.onclick=()=>{const id=Number(b.dataset.catadd),v=ecCart.find(q=>q.id===id);if(v)v.qty++;else ecCart.push({id,qty:1});ecSaveCart();toast("به سبد خرید اضافه شد")})};
+  draw("all");document.querySelectorAll("[data-cat]").forEach(b=>b.onclick=()=>draw(b.dataset.cat));return;
+ }
+ if(s==="more"){
+  const items=[["products","محصولات"],["orders","سفارش‌ها"],["plans","طرح‌های خرید"],["checks","طرح‌های چکی"],["payments","پرداخت‌ها"],["brands","برندها"],["gallery","گالری تصاویر"],["identity","احراز هویت"],["users","کاربران"],["wallet","کیف پول"],["addresses","آدرس‌ها"],["favorites","علاقه‌مندی‌ها"]];
+  section("بخش‌های بیشتر",`<div class="more-grid">${items.filter(x=>currentUser?.role==="admin"||["orders","identity","addresses","favorites"].includes(x[0])).map(x=>`<button class="more-item" data-more="${x[0]}"><span>◇</span><b>${x[1]}</b></button>`).join("")}</div>`);
+  document.querySelectorAll("[data-more]").forEach(b=>b.onclick=()=>openSection(b.dataset.more));return;
+ }
+ if(s==="account"){
+  section("حساب کاربری",`<div class="account-card"><div class="account-avatar">♙</div><h3>${currentUser?.name||"کاربر عمارت کریستال"}</h3><p>${currentUser?.phone||""}</p><span class="order-plan">${currentUser?.role==="admin"?"مدیر فروشگاه":"مشتری"}</span></div><div class="account-links"><button data-account="profile">اطلاعات حساب</button><button data-account="orders">سفارش‌های من</button><button data-account="addresses">آدرس‌ها</button><button data-account="identity">احراز هویت</button><button data-account="favorites">علاقه‌مندی‌ها</button></div>`);
+  document.querySelectorAll("[data-account]").forEach(b=>b.onclick=()=>openSection(b.dataset.account));return;
+ }
+ if(s==="plans")return renderPlans();
+ if(s==="identity")return renderIdentity();
+ if(s==="home"){ $("#workspace").classList.add("hidden");window.scrollTo({top:0,behavior:"smooth"});return}
+ if(s==="products"){if(!dashboard)return loadDashboard().then(()=>openSection(s));renderProducts();return}
+ if(s==="categories"){let cats=dashboard?.categories||[];section("دسته‌بندی‌ها",`<form id="catForm" class="form-grid"><label>نام دسته‌بندی<input name="name" required placeholder="مثلاً ظروف پذیرایی"></label><div><button class="add-btn" style="margin-top:25px">افزودن دسته‌بندی</button></div></form><div class="product-list">${cats.map(x=>`<div class="product-row">${x}</div>`).join("")||'<p class="empty">هنوز دسته‌ای ثبت نشده است.</p>'}</div>`);$("#catForm").onsubmit=async e=>{e.preventDefault();try{await api("/api/categories",{method:"POST",body:JSON.stringify({name:e.target.name.value})});await loadDashboard();openSection(s);toast("دسته‌بندی اضافه شد")}catch(x){toast(x.message)}};return}
+ const map={plans:["طرح‌های خرید", "purchasePlans"],brands:["برندها","brands"],orders:["سفارش‌ها","orders"],payments:["پرداخت‌ها","payments"],users:["کاربران","users"],checks:["طرح‌های چکی","checks"],gallery:["گالری تصاویر","gallery"],wallet:["کیف پول کاربران","wallet"],favorites:["علاقه‌مندی‌ها",null],addresses:["آدرس‌ها",null],profile:["پروفایل",null],account:["حساب کاربری",null],cart:["سبد خرید",null],more:["بخش‌های بیشتر",null],external:["درخواست‌های سرویس‌ها",null],content:["محتوای فروش صنفی",null],access:["دسترسی کاربران",null],roles:["مدیریت نقش‌ها",null],security:["مدیریت استراتژی‌ها",null]};
+ const [title,key]=map[s]||["بخش فروشگاه",null];let arr=key?(dashboard?.[key]||[]):[];
+ let body=arr.length?`<div class="product-list">${arr.map(x=>`<div class="product-row"><div><b>${x.name||x.phone||x.title||x.description||"مورد ثبت‌شده"}</b><small>${x.createdAt?new Date(x.createdAt).toLocaleDateString("fa-IR"):""}</small></div></div>`).join("")}</div>`:'<p class="empty">موردی برای نمایش وجود ندارد. این بخش آماده ثبت و توسعه است.</p>';
+ if(["orders","payments","checks","gallery","brands","wallet"].includes(s)) body+=`<form id="genericForm" class="form-grid"><label>عنوان / توضیحات<input name="title" placeholder="عنوان مورد جدید" required></label><div><button class="add-btn" style="margin-top:25px">ثبت مورد</button></div></form>`;
+ section(title,body);
+ const form=$("#genericForm");if(form)form.onsubmit=async e=>{e.preventDefault();try{await api("/api/section/"+key,{method:"POST",body:JSON.stringify({title:e.target.title.value})});await loadDashboard();openSection(s);toast("ثبت شد")}catch(x){toast(x.message)}};
+}
+function renderProducts(){const ps=dashboard?.products||[];section("مدیریت محصولات",`<button class="add-btn" id="newProduct">+ افزودن محصول</button><div class="product-list">${ps.map(p=>`<div class="product-row"><div><b>${p.name}</b><small>${p.category} · ${money(p.price)} · موجودی: ${p.stock}</small></div><div class="actions"><button data-edit="${p.id}">ویرایش</button><button data-del="${p.id}">حذف</button></div></div>`).join("")||'<p class="empty">هنوز محصولی ثبت نشده است.</p>'}</div><div id="productForm"></div>`);
+ $("#newProduct").onclick=()=>productForm();
+ document.querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{if(confirm("این محصول حذف شود؟")){await api("/api/products/"+b.dataset.del,{method:"DELETE"});await loadDashboard();renderProducts();toast("محصول حذف شد")}});
+ document.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>productForm(ps.find(p=>p.id===Number(b.dataset.edit))));
+}
+function productForm(p={}){const f=$("#productForm");f.innerHTML=`<h4>${p.id?"ویرایش محصول":"افزودن محصول جدید"}</h4><form id="pForm" class="form-grid"><label>نام محصول<input name="name" required value="${p.name||""}"></label><label>دسته‌بندی<input name="category" value="${p.category||""}"></label><label>قیمت (تومان)<input name="price" type="number" min="0" required value="${p.price||""}"></label><label>موجودی<input name="stock" type="number" min="0" value="${p.stock||0}"></label><label class="wide">توضیحات<input name="description" value="${p.description||""}"></label><div class="wide"><button class="add-btn">ذخیره محصول</button></div></form>`;
+ $("#pForm").onsubmit=async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target));try{await api(p.id?"/api/products/"+p.id:"/api/products",{method:p.id?"PUT":"POST",body:JSON.stringify(d)});await loadDashboard();renderProducts();toast("محصول ذخیره شد")}catch(x){toast(x.message)}}}
+
+async function renderIdentity(){
+ if(currentUser?.role==='admin'){
+  try{
+   await loadDashboard();const users=dashboard?.users||[];
+   section('وضعیت احراز هویت اولیه مشتریان',`<p class="muted">این بخش نشان می‌دهد کدام مشتری کد ملی با قالب معتبر وارد کرده است. تأیید رسمی هویت یا مالکیت سیم‌کارت انجام نمی‌شود و خود کد ملی ذخیره نمی‌شود.</p><div class="product-list">${users.map(u=>`<div class="product-row"><div><b>${u.phone}</b><small>${u.identityStatus==='code_submitted'?'کد ملی ثبت شده؛ بررسی ساختار انجام شده':'هنوز کد ملی ثبت نکرده'}</small></div><span>${u.identitySubmittedAt?new Date(u.identitySubmittedAt).toLocaleDateString('fa-IR'):''}</span></div>`).join('')||'<p class="empty">هنوز کاربری ثبت نشده است.</p>'}</div>`);
+  }catch(e){toast(e.message)}
+  return;
+ }
+ try{
+  const st=await api('/api/identity/status');
+  const done=st.status==='code_submitted';
+  const label=done?'کد ملی شما ثبت شد و ساختار آن بررسی شده است.':'برای تکمیل مرحله اولیه، کد ملی خود را وارد کنید.';
+  section('احراز هویت اولیه',`<div class="identity-card"><div class="identity-status">${label}</div><p>شماره موبایل حساب شما: <b>${st.phone}</b></p><form id="identityForm" class="form-grid"><label class="wide">کد ملی ۱۰ رقمی<input name="nationalCode" inputmode="numeric" maxlength="10" pattern="[0-9۰-۹٠-٩]{10}" placeholder="کد ملی خود را وارد کنید" required></label><div class="wide"><button class="add-btn">${done?'ثبت دوباره کد ملی':'ثبت کد ملی و بررسی'}</button></div></form><p class="identity-note">در این نسخه فقط ۱۰ رقمی بودن و رقم کنترل کد ملی بررسی می‌شود. کد ملی ذخیره نمی‌شود و این نتیجه به معنی احراز هویت رسمی یا تطبیق با مالک سیم‌کارت نیست.</p></div>`);
+  $('#identityForm').onsubmit=async e=>{
+   e.preventDefault();const btn=e.target.querySelector('button');btn.disabled=true;
+   try{
+    const code=e.target.nationalCode.value.replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+    const r=await api('/api/identity/verify',{method:'POST',body:JSON.stringify({nationalCode:code})});
+    toast(r.message);renderIdentity();
+   }catch(x){toast(x.message)}finally{btn.disabled=false}
+  };
+ }catch(e){toast(e.message)}
+}
+
+document.querySelectorAll("[data-section]").forEach(b=>b.addEventListener("click",()=>openSection(b.dataset.section)));
+boot();
+
+let ecStore=null,ecCart=JSON.parse(sessionStorage.getItem("ec_cart")||"[]");
+const ecFa=n=>Number(n||0).toLocaleString("fa-IR");
+function ecSaveCart(){sessionStorage.setItem("ec_cart",JSON.stringify(ecCart));const c=document.querySelector("#cartCount");if(c)c.textContent=ecFa(ecCart.reduce((a,x)=>a+x.qty,0));}
+async function renderStorefront(){try{ecStore=await api("/api/store");const host=document.querySelector("#storeProducts");host.innerHTML=ecStore.products.map(p=>`<article class="store-product"><div class="product-art">${p.image?`<img src="${p.image}" style="width:100%;height:100%;object-fit:cover;border-radius:12px">`:"◇"}</div><h4>${p.name}</h4><p>${p.description||p.category}</p><b>${money(p.price)}</b><button data-ecadd="${p.id}" style="margin-top:10px" ${p.stock<=0?"disabled":""}>${p.stock<=0?"ناموجود":"افزودن به سبد"}</button></article>`).join("");host.querySelectorAll("[data-ecadd]").forEach(b=>b.onclick=()=>{const id=Number(b.dataset.ecadd),found=ecCart.find(x=>x.id===id);if(found)found.qty++;else ecCart.push({id,qty:1});ecSaveCart();toast("به سبد خرید اضافه شد")});ecSaveCart();}catch(e){}}
+async function ecCartPage(){if(!ecStore)return renderStorefront().then(ecCartPage);const lines=ecCart.map(x=>({...ecStore.products.find(p=>p.id===x.id),qty:x.qty})).filter(x=>x.id),sum=lines.reduce((a,x)=>a+x.price*x.qty,0),ship=Number(ecStore.settings?.shippingFee)||50000;
+ section("سبد خرید",`${lines.length?lines.map(x=>`<div class="cart-line"><div><b>${x.name}</b><small>${money(x.price)} × ${ecFa(x.qty)}</small></div><div><b>${money(x.price*x.qty)}</b> <button data-ecrm="${x.id}">حذف</button></div></div>`).join(""):'<p class="empty">سبد خرید شما خالی است.</p>'}<p>جمع کالاها: <b>${money(sum)}</b></p><p>ارسال: <b>${money(ship)}</b></p><h3>مبلغ نهایی: ${money(sum+ship)}</h3>${lines.length?`<form id="ecCheckout" class="checkout-form"><div class="form-grid"><label>نام گیرنده<input name="name" required></label><label>شماره موبایل<input name="phone" value="${currentUser?.phone||""}" required></label><label class="wide">طرح خرید<select class="plan-select" name="purchasePlanId" id="ecPlan" required><option value="">در حال دریافت طرح‌ها...</option></select></label><label class="wide">آدرس کامل<textarea name="address" rows="3" required></textarea></label><label class="wide">توضیحات<textarea name="notes" rows="2"></textarea></label></div><button>ثبت سفارش</button><small>درگاه بانکی هنوز متصل نیست؛ سفارش برای تأیید مدیر ثبت می‌شود.</small></form>`:""}`);
+ document.querySelectorAll("[data-ecrm]").forEach(b=>b.onclick=()=>{ecCart=ecCart.filter(x=>x.id!==Number(b.dataset.ecrm));ecSaveCart();ecCartPage()});
+ const planSelect=document.querySelector("#ecPlan");if(planSelect){try{const plans=await api("/api/plans");planSelect.innerHTML=plans.map(x=>`<option value="${x.id}">${x.name}${x.description?" — "+x.description:""}</option>`).join("");}catch(e){planSelect.innerHTML='<option value="">طرحی موجود نیست</option>'}}
+ const f=document.querySelector("#ecCheckout");if(f)f.onsubmit=async e=>{e.preventDefault();try{const data=Object.fromEntries(new FormData(f));const r=await api("/api/checkout",{method:"POST",body:JSON.stringify({...data,items:ecCart})});ecCart=[];ecSaveCart();await renderStorefront();section("سفارش ثبت شد",`<p>سفارش با موفقیت ثبت شد.</p><h3>کد پیگیری: ${r.order.code}</h3><p>مبلغ: ${money(r.order.total)}</p><p>وضعیت: ${r.order.status}</p>`)}catch(x){toast(x.message)}};
+}
+async function ecMyOrders(){try{const a=await api("/api/my-orders");section("سفارش‌های من",a.length?a.map(o=>`<div class="product-row"><div><b>${o.code}</b><small>${o.items.map(i=>i.name+" × "+i.qty).join("، ")} · ${money(o.total)}</small><small>طرح خرید: ${o.purchasePlan?.name||"ثبت نشده"} · ${o.status}</small></div><button data-invoice="${o.id}">نمایش فاکتور</button></div>`).join(""):'<p class="empty">سفارشی ثبت نشده است.</p>');document.querySelectorAll("[data-invoice]").forEach(b=>b.onclick=()=>{const o=a.find(x=>x.id===Number(b.dataset.invoice));showInvoice(o,false)});}catch(e){toast(e.message)}}
+async function ecAdminOrders(){await loadDashboard();const a=dashboard?.orders||[];section("مدیریت سفارش‌ها",a.length?a.map(o=>`<div class="product-row"><div><b>${o.code} · ${o.name}</b><small>کالاها: ${o.items.map(i=>i.name+" × "+i.qty).join("، ")}</small><small>طرح خرید: ${o.purchasePlan?.name||"ثبت نشده"} · مبلغ: ${money(o.total)}</small><small>${o.address}</small></div><div class="admin-tools"><select data-ecstatus="${o.id}">${["در انتظار بررسی","تأیید شده","در حال آماده‌سازی","ارسال شده","تحویل شده","لغو شده"].map(s=>`<option ${o.status===s?"selected":""}>${s}</option>`).join("")}</select><button data-admin-invoice="${o.id}">فاکتور</button><button data-delete-invoice="${o.id}" class="danger">حذف فاکتور</button></div></div>`).join(""):'<p class="empty">سفارشی ثبت نشده است.</p>');document.querySelectorAll("[data-ecstatus]").forEach(x=>x.onchange=async()=>{try{await api("/api/orders/"+x.dataset.ecstatus+"/status",{method:"PUT",body:JSON.stringify({status:x.value})});await ecAdminOrders();toast("وضعیت سفارش به‌روزرسانی شد")}catch(e){toast(e.message)}});document.querySelectorAll("[data-admin-invoice]").forEach(b=>b.onclick=()=>showInvoice(a.find(o=>o.id===Number(b.dataset.adminInvoice)),true));document.querySelectorAll("[data-delete-invoice]").forEach(b=>b.onclick=async()=>{if(confirm("فاکتور حذف شود؟ موجودی کالاها در صورت نیاز برگردانده می‌شود.")){try{await api("/api/orders/"+b.dataset.deleteInvoice,{method:"DELETE"});await ecAdminOrders();toast("فاکتور حذف شد")}catch(e){toast(e.message)}}});}
+function showInvoice(o,isAdmin){if(!o)return;const rows=o.items.map((x,i)=>`<tr><td>${i+1}</td><td>${x.name}</td><td>${x.qty}</td><td>${money(x.price)}</td><td>${money(x.price*x.qty)}</td></tr>`).join("");section("فاکتور سفارش",`<div class="invoice-actions no-print"><button id="printInvoice">چاپ / ذخیره PDF</button><button id="backInvoices" class="secondary">بازگشت</button></div><div class="invoice-paper" id="invoicePaper"><div class="invoice-top"><div><div class="invoice-brand">✧ عمارت کریستال</div><div class="invoice-meta">فاکتور فروش اینترنتی</div></div><div class="invoice-meta">شماره فاکتور: ${o.code}<br>تاریخ: ${new Date(o.createdAt).toLocaleDateString("fa-IR")}<br>وضعیت: ${o.status}</div></div><p><b>خریدار:</b> ${o.name}　 <b>موبایل:</b> ${o.phone}</p><p><b>نشانی:</b> ${o.address}</p><p><b>طرح خرید:</b> ${o.purchasePlan?.name||"ثبت نشده"} ${o.purchasePlan?.description||""}</p><table class="invoice-table"><thead><tr><th>ردیف</th><th>شرح کالا</th><th>تعداد</th><th>قیمت واحد</th><th>جمع</th></tr></thead><tbody>${rows}</tbody></table><div class="invoice-total"><div>جمع کالاها: <b>${money(o.subtotal)}</b></div><div>هزینه ارسال: <b>${money(o.shipping)}</b></div><hr><div>مبلغ نهایی: <b>${money(o.total)}</b></div></div><p class="invoice-meta">روش پرداخت: ${o.paymentStatus||"در انتظار تأیید"}<br>با سپاس از خرید شما از عمارت کریستال</p></div>`);$("#printInvoice").onclick=()=>window.print();$("#backInvoices").onclick=()=>isAdmin?ecAdminOrders():ecMyOrders();}
+async function renderPlans(){try{const plans=await api("/api/plans");section("مدیریت طرح‌های خرید",`<form id="planForm" class="form-grid"><label>نام طرح<input name="name" required placeholder="مثلاً اقساط سه‌ماهه"></label><label>توضیحات<input name="description" placeholder="شرایط و توضیحات طرح"></label><div class="wide"><button class="add-btn">افزودن طرح خرید</button></div></form><div class="product-list">${plans.map(x=>`<div class="product-row"><div><b>${x.name}</b><small>${x.description||"بدون توضیحات"}</small></div><button data-plan-del="${x.id}" class="danger">حذف</button></div>`).join("")}</div>`);$("#planForm").onsubmit=async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target));try{await api("/api/plans",{method:"POST",body:JSON.stringify(d)});renderPlans();toast("طرح خرید اضافه شد")}catch(x){toast(x.message)}};document.querySelectorAll("[data-plan-del]").forEach(b=>b.onclick=async()=>{await api("/api/plans/"+b.dataset.planDel,{method:"DELETE"});renderPlans();toast("طرح حذف شد")})}catch(e){toast(e.message)}}
+document.querySelector("#openCart")?.addEventListener("click",ecCartPage);
+const ecOriginalOpen=openSection;
+openSection=function(s){if(s==="cart"){ecCartPage();return}if(s==="orders"){if(currentUser?.role==="admin")ecAdminOrders();else ecMyOrders();return}ecOriginalOpen(s)};
+const ecOriginalShow=showApp;
+showApp=function(u){ecOriginalShow(u);renderStorefront()};
 // ==================== پشتیبانی آنلاین عمارت کریستال ====================
 let supportCustomerTimer = null;
 let supportAdminTimer = null;
@@ -471,125 +594,3 @@ const supportOriginalShowApp = showApp;
 showApp = function(user) {
   supportOriginalShowApp(user);
   initSupportUI();
-};const $=s=>document.querySelector(s);
-let currentUser=null, dashboard=null, currentSection="home", activePhone="";
-const login=$("#login"), app=$("#app");
-function toast(t){const el=$("#toast");el.textContent=t;el.classList.add("show");setTimeout(()=>el.classList.remove("show"),2400)}
-async function api(url,opts={}){const r=await fetch(url,{headers:{"Content-Type":"application/json"},...opts});const d=await r.json();if(!r.ok)throw Error(d.error||"خطا در ارتباط");return d}
-async function boot(){try{const d=await api("/api/me");if(d.user)showApp(d.user)}catch(e){}}
-function showApp(user){currentUser=user;login.classList.add("hidden");app.classList.remove("hidden");$("#who").textContent=user.phone;$("#roleLabel").textContent=user.role==="admin"?"مدیر کل سیستم":"حساب کاربری";$("#tiles").style.display=user.role==="admin"?"grid":"none";if(user.role==="admin")loadDashboard();else toast("با موفقیت وارد شدید");}
-$("#sendBtn").onclick=async()=>{try{activePhone=$("#phone").value.trim();const d=await api("/api/send-code",{method:"POST",body:JSON.stringify({phone:activePhone})});$("#phoneStep").classList.add("hidden");$("#loginError").textContent="";if(d.adminLogin){$("#adminStep").classList.remove("hidden");$("#adminUsername").focus();}else{$("#codeStep").classList.remove("hidden");$("#demoCode").textContent="کد ورود شما: "+d.demoCode;$("#demoCode").classList.remove("hidden");}}catch(e){$("#loginError").textContent=e.message}};
-$("#adminLoginBtn").onclick=async()=>{try{const d=await api("/api/admin-login",{method:"POST",body:JSON.stringify({phone:activePhone,username:$("#adminUsername").value.trim(),password:$("#adminPassword").value})});showApp(d.user);}catch(e){$("#loginError").textContent=e.message}};
-$("#adminBackBtn").onclick=()=>{$("#adminStep").classList.add("hidden");$("#phoneStep").classList.remove("hidden");$("#adminPassword").value=""};
-$("#verifyBtn").onclick=async()=>{try{const d=await api("/api/verify-code",{method:"POST",body:JSON.stringify({phone:activePhone,code:$("#code").value.trim()})});showApp(d.user)}catch(e){$("#loginError").textContent=e.message}};
-$("#backBtn").onclick=()=>{$("#phoneStep").classList.remove("hidden");$("#codeStep").classList.add("hidden");$("#loginError").textContent=""};
-$("#logout").onclick=async()=>{await api("/api/logout",{method:"POST"});location.reload()};
-async function loadDashboard(){try{dashboard=await api("/api/dashboard");}catch(e){toast(e.message)}}
-function money(n){return Number(n||0).toLocaleString("fa-IR")+" تومان"}
-function section(title,body){
- const w=$("#workspace");
- w.classList.remove("hidden");
- w.innerHTML=`
- <div class="workspace-head">
-   <h3>${title}</h3>
-   <button class="secondary" id="closeWorkspace">بستن</button>
- </div>
- ${body}`;
-
- $("#closeWorkspace").onclick=()=>{
-   w.classList.add("hidden");
-   window.scrollTo({top:0,behavior:"smooth"});
- };
-
- requestAnimationFrame(()=>{
-   w.scrollIntoView({
-     behavior:"smooth",
-     block:"start"
-   });
- });
-}
-function openSection(s){
- currentSection=s;
- document.querySelectorAll(".bottom-nav button").forEach(b=>b.classList.toggle("active",b.dataset.section===s));
- if(s==="categories"){
-  if(!ecStore)return renderStorefront().then(()=>openSection(s));
-  const cats=["همه محصولات",...(ecStore.categories||[])];
-  section("دسته‌بندی محصولات",`<div class="category-pills">${cats.map((c,i)=>`<button class="category-pill" data-cat="${i===0?"all":c}">${c}</button>`).join("")}</div><div id="categoryResults" class="store-products"></div>`);
-  const draw=(cat)=>{const items=cat==="all"?ecStore.products:ecStore.products.filter(x=>x.category===cat);$("#categoryResults").innerHTML=items.map(x=>`<article class="store-product"><div class="product-art">${x.image?`<img src="${x.image}" style="width:100%;height:100%;object-fit:cover;border-radius:12px">`:"◇"}</div><h4>${x.name}</h4><p>${x.description||x.category}</p><b>${money(x.price)}</b><button data-catadd="${x.id}" class="add-btn">افزودن به سبد</button></article>`).join("")||'<p class="empty">در این دسته هنوز کالایی وجود ندارد.</p>';document.querySelectorAll("[data-catadd]").forEach(b=>b.onclick=()=>{const id=Number(b.dataset.catadd),v=ecCart.find(q=>q.id===id);if(v)v.qty++;else ecCart.push({id,qty:1});ecSaveCart();toast("به سبد خرید اضافه شد")})};
-  draw("all");document.querySelectorAll("[data-cat]").forEach(b=>b.onclick=()=>draw(b.dataset.cat));return;
- }
- if(s==="more"){
-  const items=[["products","محصولات"],["orders","سفارش‌ها"],["plans","طرح‌های خرید"],["checks","طرح‌های چکی"],["payments","پرداخت‌ها"],["brands","برندها"],["gallery","گالری تصاویر"],["identity","احراز هویت"],["users","کاربران"],["wallet","کیف پول"],["addresses","آدرس‌ها"],["favorites","علاقه‌مندی‌ها"]];
-  section("بخش‌های بیشتر",`<div class="more-grid">${items.filter(x=>currentUser?.role==="admin"||["orders","identity","addresses","favorites"].includes(x[0])).map(x=>`<button class="more-item" data-more="${x[0]}"><span>◇</span><b>${x[1]}</b></button>`).join("")}</div>`);
-  document.querySelectorAll("[data-more]").forEach(b=>b.onclick=()=>openSection(b.dataset.more));return;
- }
- if(s==="account"){
-  section("حساب کاربری",`<div class="account-card"><div class="account-avatar">♙</div><h3>${currentUser?.name||"کاربر عمارت کریستال"}</h3><p>${currentUser?.phone||""}</p><span class="order-plan">${currentUser?.role==="admin"?"مدیر فروشگاه":"مشتری"}</span></div><div class="account-links"><button data-account="profile">اطلاعات حساب</button><button data-account="orders">سفارش‌های من</button><button data-account="addresses">آدرس‌ها</button><button data-account="identity">احراز هویت</button><button data-account="favorites">علاقه‌مندی‌ها</button></div>`);
-  document.querySelectorAll("[data-account]").forEach(b=>b.onclick=()=>openSection(b.dataset.account));return;
- }
- if(s==="plans")return renderPlans();
- if(s==="identity")return renderIdentity();
- if(s==="home"){ $("#workspace").classList.add("hidden");window.scrollTo({top:0,behavior:"smooth"});return}
- if(s==="products"){if(!dashboard)return loadDashboard().then(()=>openSection(s));renderProducts();return}
- if(s==="categories"){let cats=dashboard?.categories||[];section("دسته‌بندی‌ها",`<form id="catForm" class="form-grid"><label>نام دسته‌بندی<input name="name" required placeholder="مثلاً ظروف پذیرایی"></label><div><button class="add-btn" style="margin-top:25px">افزودن دسته‌بندی</button></div></form><div class="product-list">${cats.map(x=>`<div class="product-row">${x}</div>`).join("")||'<p class="empty">هنوز دسته‌ای ثبت نشده است.</p>'}</div>`);$("#catForm").onsubmit=async e=>{e.preventDefault();try{await api("/api/categories",{method:"POST",body:JSON.stringify({name:e.target.name.value})});await loadDashboard();openSection(s);toast("دسته‌بندی اضافه شد")}catch(x){toast(x.message)}};return}
- const map={plans:["طرح‌های خرید", "purchasePlans"],brands:["برندها","brands"],orders:["سفارش‌ها","orders"],payments:["پرداخت‌ها","payments"],users:["کاربران","users"],checks:["طرح‌های چکی","checks"],gallery:["گالری تصاویر","gallery"],wallet:["کیف پول کاربران","wallet"],favorites:["علاقه‌مندی‌ها",null],addresses:["آدرس‌ها",null],profile:["پروفایل",null],account:["حساب کاربری",null],cart:["سبد خرید",null],more:["بخش‌های بیشتر",null],external:["درخواست‌های سرویس‌ها",null],content:["محتوای فروش صنفی",null],access:["دسترسی کاربران",null],roles:["مدیریت نقش‌ها",null],security:["مدیریت استراتژی‌ها",null]};
- const [title,key]=map[s]||["بخش فروشگاه",null];let arr=key?(dashboard?.[key]||[]):[];
- let body=arr.length?`<div class="product-list">${arr.map(x=>`<div class="product-row"><div><b>${x.name||x.phone||x.title||x.description||"مورد ثبت‌شده"}</b><small>${x.createdAt?new Date(x.createdAt).toLocaleDateString("fa-IR"):""}</small></div></div>`).join("")}</div>`:'<p class="empty">موردی برای نمایش وجود ندارد. این بخش آماده ثبت و توسعه است.</p>';
- if(["orders","payments","checks","gallery","brands","wallet"].includes(s)) body+=`<form id="genericForm" class="form-grid"><label>عنوان / توضیحات<input name="title" placeholder="عنوان مورد جدید" required></label><div><button class="add-btn" style="margin-top:25px">ثبت مورد</button></div></form>`;
- section(title,body);
- const form=$("#genericForm");if(form)form.onsubmit=async e=>{e.preventDefault();try{await api("/api/section/"+key,{method:"POST",body:JSON.stringify({title:e.target.title.value})});await loadDashboard();openSection(s);toast("ثبت شد")}catch(x){toast(x.message)}};
-}
-function renderProducts(){const ps=dashboard?.products||[];section("مدیریت محصولات",`<button class="add-btn" id="newProduct">+ افزودن محصول</button><div class="product-list">${ps.map(p=>`<div class="product-row"><div><b>${p.name}</b><small>${p.category} · ${money(p.price)} · موجودی: ${p.stock}</small></div><div class="actions"><button data-edit="${p.id}">ویرایش</button><button data-del="${p.id}">حذف</button></div></div>`).join("")||'<p class="empty">هنوز محصولی ثبت نشده است.</p>'}</div><div id="productForm"></div>`);
- $("#newProduct").onclick=()=>productForm();
- document.querySelectorAll("[data-del]").forEach(b=>b.onclick=async()=>{if(confirm("این محصول حذف شود؟")){await api("/api/products/"+b.dataset.del,{method:"DELETE"});await loadDashboard();renderProducts();toast("محصول حذف شد")}});
- document.querySelectorAll("[data-edit]").forEach(b=>b.onclick=()=>productForm(ps.find(p=>p.id===Number(b.dataset.edit))));
-}
-function productForm(p={}){const f=$("#productForm");f.innerHTML=`<h4>${p.id?"ویرایش محصول":"افزودن محصول جدید"}</h4><form id="pForm" class="form-grid"><label>نام محصول<input name="name" required value="${p.name||""}"></label><label>دسته‌بندی<input name="category" value="${p.category||""}"></label><label>قیمت (تومان)<input name="price" type="number" min="0" required value="${p.price||""}"></label><label>موجودی<input name="stock" type="number" min="0" value="${p.stock||0}"></label><label class="wide">توضیحات<input name="description" value="${p.description||""}"></label><div class="wide"><button class="add-btn">ذخیره محصول</button></div></form>`;
- $("#pForm").onsubmit=async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target));try{await api(p.id?"/api/products/"+p.id:"/api/products",{method:p.id?"PUT":"POST",body:JSON.stringify(d)});await loadDashboard();renderProducts();toast("محصول ذخیره شد")}catch(x){toast(x.message)}}}
-
-async function renderIdentity(){
- if(currentUser?.role==='admin'){
-  try{
-   await loadDashboard();const users=dashboard?.users||[];
-   section('وضعیت احراز هویت اولیه مشتریان',`<p class="muted">این بخش نشان می‌دهد کدام مشتری کد ملی با قالب معتبر وارد کرده است. تأیید رسمی هویت یا مالکیت سیم‌کارت انجام نمی‌شود و خود کد ملی ذخیره نمی‌شود.</p><div class="product-list">${users.map(u=>`<div class="product-row"><div><b>${u.phone}</b><small>${u.identityStatus==='code_submitted'?'کد ملی ثبت شده؛ بررسی ساختار انجام شده':'هنوز کد ملی ثبت نکرده'}</small></div><span>${u.identitySubmittedAt?new Date(u.identitySubmittedAt).toLocaleDateString('fa-IR'):''}</span></div>`).join('')||'<p class="empty">هنوز کاربری ثبت نشده است.</p>'}</div>`);
-  }catch(e){toast(e.message)}
-  return;
- }
- try{
-  const st=await api('/api/identity/status');
-  const done=st.status==='code_submitted';
-  const label=done?'کد ملی شما ثبت شد و ساختار آن بررسی شده است.':'برای تکمیل مرحله اولیه، کد ملی خود را وارد کنید.';
-  section('احراز هویت اولیه',`<div class="identity-card"><div class="identity-status">${label}</div><p>شماره موبایل حساب شما: <b>${st.phone}</b></p><form id="identityForm" class="form-grid"><label class="wide">کد ملی ۱۰ رقمی<input name="nationalCode" inputmode="numeric" maxlength="10" pattern="[0-9۰-۹٠-٩]{10}" placeholder="کد ملی خود را وارد کنید" required></label><div class="wide"><button class="add-btn">${done?'ثبت دوباره کد ملی':'ثبت کد ملی و بررسی'}</button></div></form><p class="identity-note">در این نسخه فقط ۱۰ رقمی بودن و رقم کنترل کد ملی بررسی می‌شود. کد ملی ذخیره نمی‌شود و این نتیجه به معنی احراز هویت رسمی یا تطبیق با مالک سیم‌کارت نیست.</p></div>`);
-  $('#identityForm').onsubmit=async e=>{
-   e.preventDefault();const btn=e.target.querySelector('button');btn.disabled=true;
-   try{
-    const code=e.target.nationalCode.value.replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
-    const r=await api('/api/identity/verify',{method:'POST',body:JSON.stringify({nationalCode:code})});
-    toast(r.message);renderIdentity();
-   }catch(x){toast(x.message)}finally{btn.disabled=false}
-  };
- }catch(e){toast(e.message)}
-}
-
-document.querySelectorAll("[data-section]").forEach(b=>b.addEventListener("click",()=>openSection(b.dataset.section)));
-boot();
-
-let ecStore=null,ecCart=JSON.parse(sessionStorage.getItem("ec_cart")||"[]");
-const ecFa=n=>Number(n||0).toLocaleString("fa-IR");
-function ecSaveCart(){sessionStorage.setItem("ec_cart",JSON.stringify(ecCart));const c=document.querySelector("#cartCount");if(c)c.textContent=ecFa(ecCart.reduce((a,x)=>a+x.qty,0));}
-async function renderStorefront(){try{ecStore=await api("/api/store");const host=document.querySelector("#storeProducts");host.innerHTML=ecStore.products.map(p=>`<article class="store-product"><div class="product-art">${p.image?`<img src="${p.image}" style="width:100%;height:100%;object-fit:cover;border-radius:12px">`:"◇"}</div><h4>${p.name}</h4><p>${p.description||p.category}</p><b>${money(p.price)}</b><button data-ecadd="${p.id}" style="margin-top:10px" ${p.stock<=0?"disabled":""}>${p.stock<=0?"ناموجود":"افزودن به سبد"}</button></article>`).join("");host.querySelectorAll("[data-ecadd]").forEach(b=>b.onclick=()=>{const id=Number(b.dataset.ecadd),found=ecCart.find(x=>x.id===id);if(found)found.qty++;else ecCart.push({id,qty:1});ecSaveCart();toast("به سبد خرید اضافه شد")});ecSaveCart();}catch(e){}}
-async function ecCartPage(){if(!ecStore)return renderStorefront().then(ecCartPage);const lines=ecCart.map(x=>({...ecStore.products.find(p=>p.id===x.id),qty:x.qty})).filter(x=>x.id),sum=lines.reduce((a,x)=>a+x.price*x.qty,0),ship=Number(ecStore.settings?.shippingFee)||50000;
- section("سبد خرید",`${lines.length?lines.map(x=>`<div class="cart-line"><div><b>${x.name}</b><small>${money(x.price)} × ${ecFa(x.qty)}</small></div><div><b>${money(x.price*x.qty)}</b> <button data-ecrm="${x.id}">حذف</button></div></div>`).join(""):'<p class="empty">سبد خرید شما خالی است.</p>'}<p>جمع کالاها: <b>${money(sum)}</b></p><p>ارسال: <b>${money(ship)}</b></p><h3>مبلغ نهایی: ${money(sum+ship)}</h3>${lines.length?`<form id="ecCheckout" class="checkout-form"><div class="form-grid"><label>نام گیرنده<input name="name" required></label><label>شماره موبایل<input name="phone" value="${currentUser?.phone||""}" required></label><label class="wide">طرح خرید<select class="plan-select" name="purchasePlanId" id="ecPlan" required><option value="">در حال دریافت طرح‌ها...</option></select></label><label class="wide">آدرس کامل<textarea name="address" rows="3" required></textarea></label><label class="wide">توضیحات<textarea name="notes" rows="2"></textarea></label></div><button>ثبت سفارش</button><small>درگاه بانکی هنوز متصل نیست؛ سفارش برای تأیید مدیر ثبت می‌شود.</small></form>`:""}`);
- document.querySelectorAll("[data-ecrm]").forEach(b=>b.onclick=()=>{ecCart=ecCart.filter(x=>x.id!==Number(b.dataset.ecrm));ecSaveCart();ecCartPage()});
- const planSelect=document.querySelector("#ecPlan");if(planSelect){try{const plans=await api("/api/plans");planSelect.innerHTML=plans.map(x=>`<option value="${x.id}">${x.name}${x.description?" — "+x.description:""}</option>`).join("");}catch(e){planSelect.innerHTML='<option value="">طرحی موجود نیست</option>'}}
- const f=document.querySelector("#ecCheckout");if(f)f.onsubmit=async e=>{e.preventDefault();try{const data=Object.fromEntries(new FormData(f));const r=await api("/api/checkout",{method:"POST",body:JSON.stringify({...data,items:ecCart})});ecCart=[];ecSaveCart();await renderStorefront();section("سفارش ثبت شد",`<p>سفارش با موفقیت ثبت شد.</p><h3>کد پیگیری: ${r.order.code}</h3><p>مبلغ: ${money(r.order.total)}</p><p>وضعیت: ${r.order.status}</p>`)}catch(x){toast(x.message)}};
-}
-async function ecMyOrders(){try{const a=await api("/api/my-orders");section("سفارش‌های من",a.length?a.map(o=>`<div class="product-row"><div><b>${o.code}</b><small>${o.items.map(i=>i.name+" × "+i.qty).join("، ")} · ${money(o.total)}</small><small>طرح خرید: ${o.purchasePlan?.name||"ثبت نشده"} · ${o.status}</small></div><button data-invoice="${o.id}">نمایش فاکتور</button></div>`).join(""):'<p class="empty">سفارشی ثبت نشده است.</p>');document.querySelectorAll("[data-invoice]").forEach(b=>b.onclick=()=>{const o=a.find(x=>x.id===Number(b.dataset.invoice));showInvoice(o,false)});}catch(e){toast(e.message)}}
-async function ecAdminOrders(){await loadDashboard();const a=dashboard?.orders||[];section("مدیریت سفارش‌ها",a.length?a.map(o=>`<div class="product-row"><div><b>${o.code} · ${o.name}</b><small>کالاها: ${o.items.map(i=>i.name+" × "+i.qty).join("، ")}</small><small>طرح خرید: ${o.purchasePlan?.name||"ثبت نشده"} · مبلغ: ${money(o.total)}</small><small>${o.address}</small></div><div class="admin-tools"><select data-ecstatus="${o.id}">${["در انتظار بررسی","تأیید شده","در حال آماده‌سازی","ارسال شده","تحویل شده","لغو شده"].map(s=>`<option ${o.status===s?"selected":""}>${s}</option>`).join("")}</select><button data-admin-invoice="${o.id}">فاکتور</button><button data-delete-invoice="${o.id}" class="danger">حذف فاکتور</button></div></div>`).join(""):'<p class="empty">سفارشی ثبت نشده است.</p>');document.querySelectorAll("[data-ecstatus]").forEach(x=>x.onchange=async()=>{try{await api("/api/orders/"+x.dataset.ecstatus+"/status",{method:"PUT",body:JSON.stringify({status:x.value})});await ecAdminOrders();toast("وضعیت سفارش به‌روزرسانی شد")}catch(e){toast(e.message)}});document.querySelectorAll("[data-admin-invoice]").forEach(b=>b.onclick=()=>showInvoice(a.find(o=>o.id===Number(b.dataset.adminInvoice)),true));document.querySelectorAll("[data-delete-invoice]").forEach(b=>b.onclick=async()=>{if(confirm("فاکتور حذف شود؟ موجودی کالاها در صورت نیاز برگردانده می‌شود.")){try{await api("/api/orders/"+b.dataset.deleteInvoice,{method:"DELETE"});await ecAdminOrders();toast("فاکتور حذف شد")}catch(e){toast(e.message)}}});}
-function showInvoice(o,isAdmin){if(!o)return;const rows=o.items.map((x,i)=>`<tr><td>${i+1}</td><td>${x.name}</td><td>${x.qty}</td><td>${money(x.price)}</td><td>${money(x.price*x.qty)}</td></tr>`).join("");section("فاکتور سفارش",`<div class="invoice-actions no-print"><button id="printInvoice">چاپ / ذخیره PDF</button><button id="backInvoices" class="secondary">بازگشت</button></div><div class="invoice-paper" id="invoicePaper"><div class="invoice-top"><div><div class="invoice-brand">✧ عمارت کریستال</div><div class="invoice-meta">فاکتور فروش اینترنتی</div></div><div class="invoice-meta">شماره فاکتور: ${o.code}<br>تاریخ: ${new Date(o.createdAt).toLocaleDateString("fa-IR")}<br>وضعیت: ${o.status}</div></div><p><b>خریدار:</b> ${o.name}　 <b>موبایل:</b> ${o.phone}</p><p><b>نشانی:</b> ${o.address}</p><p><b>طرح خرید:</b> ${o.purchasePlan?.name||"ثبت نشده"} ${o.purchasePlan?.description||""}</p><table class="invoice-table"><thead><tr><th>ردیف</th><th>شرح کالا</th><th>تعداد</th><th>قیمت واحد</th><th>جمع</th></tr></thead><tbody>${rows}</tbody></table><div class="invoice-total"><div>جمع کالاها: <b>${money(o.subtotal)}</b></div><div>هزینه ارسال: <b>${money(o.shipping)}</b></div><hr><div>مبلغ نهایی: <b>${money(o.total)}</b></div></div><p class="invoice-meta">روش پرداخت: ${o.paymentStatus||"در انتظار تأیید"}<br>با سپاس از خرید شما از عمارت کریستال</p></div>`);$("#printInvoice").onclick=()=>window.print();$("#backInvoices").onclick=()=>isAdmin?ecAdminOrders():ecMyOrders();}
-async function renderPlans(){try{const plans=await api("/api/plans");section("مدیریت طرح‌های خرید",`<form id="planForm" class="form-grid"><label>نام طرح<input name="name" required placeholder="مثلاً اقساط سه‌ماهه"></label><label>توضیحات<input name="description" placeholder="شرایط و توضیحات طرح"></label><div class="wide"><button class="add-btn">افزودن طرح خرید</button></div></form><div class="product-list">${plans.map(x=>`<div class="product-row"><div><b>${x.name}</b><small>${x.description||"بدون توضیحات"}</small></div><button data-plan-del="${x.id}" class="danger">حذف</button></div>`).join("")}</div>`);$("#planForm").onsubmit=async e=>{e.preventDefault();const d=Object.fromEntries(new FormData(e.target));try{await api("/api/plans",{method:"POST",body:JSON.stringify(d)});renderPlans();toast("طرح خرید اضافه شد")}catch(x){toast(x.message)}};document.querySelectorAll("[data-plan-del]").forEach(b=>b.onclick=async()=>{await api("/api/plans/"+b.dataset.planDel,{method:"DELETE"});renderPlans();toast("طرح حذف شد")})}catch(e){toast(e.message)}}
-document.querySelector("#openCart")?.addEventListener("click",ecCartPage);
-const ecOriginalOpen=openSection;
-openSection=function(s){if(s==="cart"){ecCartPage();return}if(s==="orders"){if(currentUser?.role==="admin")ecAdminOrders();else ecMyOrders();return}ecOriginalOpen(s)};
-const ecOriginalShow=showApp;
-showApp=function(u){ecOriginalShow(u);renderStorefront()};
